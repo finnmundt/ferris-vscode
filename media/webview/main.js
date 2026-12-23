@@ -1,102 +1,175 @@
-// Runs inside the Ferris view: behaviour, physics, mouse handling.
+// Runs inside the Ferris view: behaviour, movement, mouse handling.
 
 import { W, H, GROUND, compose, defaultPose } from './sprite.js';
-import { IDLE, REACTIONS, DIZZY, DRAGGED, LANDING, WALK, rest } from './animations.js';
+import { SPECIAL, REACTIONS, DIZZY, DRAGGED, LANDING, WALK } from './animations.js';
+import { ADVENTURES } from './adventures.js';
+import { CALM } from './calm.js';
+import { working, result } from './jobs.js';
 
 const vscode = acquireVsCodeApi();
 const $ = (id) => document.getElementById(id);
 const canvas = $('ferris');
 const hit = $('hit');
 const bubble = $('bubble');
-const ledge = $('ledge');
 const ctx = canvas.getContext('2d');
 
-const LEDGE = 24; // height of the terminal ledge in css px, matches style.css
+const ALL_SPECIALS = [...SPECIAL, ...ADVENTURES];
+const FLOOR = 2; // css px between his feet and the bottom edge of the view
 const GRAVITY = 1400;
 const HALF = 21; // half of Ferris' width in logical px, claws included
 const TALL = 22; // his height in logical px, raised claws included
+const MINUTE = 60000;
+const MIN_JOB = 2500; // even an instant command gets a moment of work
+
+const between = (a, b) => a + Math.random() * (b - a);
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const reaction = (id) => REACTIONS.find((r) => r.id === id);
 
 const saved = vscode.getState() || {};
 let scale = 2;
 let roam = true;
+let bubbles = false;
 let present = false;
-let spot = saved.spot ?? 0.5; // position along the ledge, 0..1
+let spot = saved.spot ?? 0.7; // position along the floor, 0..1
+// wall-clock times, so switching views does not restart the wait
+let specialAt = saved.specialAt > Date.now() ? saved.specialAt : Date.now() + between(1, 10) * MINUTE;
+let strollAt = Date.now() + between(15, 45) * 1000;
 
 let x = 0;
-let lift = 0; // css px above the ledge
+let lift = 0; // css px above the floor
 let vx = 0;
 let vy = 0;
 let fallPeak = 0;
 
-let mode = 'gone'; // gone | rest | anim | walk | drag | fall | leave
+let mode = 'gone'; // gone | anim | walk | drag | fall
 let anim = null;
 let since = 0;
-let until = 0;
+let from = 0; // x when the current animation began
 let target = 0;
+let job = null; // the cargo command being acted out
 let cursor = null;
 let hovering = false;
 let speech = { text: '', from: 0, to: 0 };
-let bag = [];
-let drawn = '';
 
-const groundY = () => window.innerHeight - LEDGE;
-const clampX = (value) => {
-  const margin = HALF * scale;
+const groundY = () => window.innerHeight - FLOOR;
+const maxLift = () => Math.max(0, groundY() - TALL * scale);
+const flyRoom = () => Math.max(0, groundY() - 46 * scale); // leaves space for what flies above him
+function clampX(value, half = HALF) {
+  const margin = half * scale;
   const width = window.innerWidth;
   return width < margin * 2 ? width / 2 : Math.min(Math.max(value, margin), width - margin);
-};
-/** How high he can be held and still be completely inside the view. */
-const maxLift = () => Math.max(0, groundY() - TALL * scale);
-const pick = (list) => list[Math.floor(Math.random() * list.length)];
+}
 
-/** Shuffle bag, so every idle animation shows up before any repeats. */
-function nextIdle() {
-  if (!bag.length) {
-    bag = [...IDLE];
-    for (let i = bag.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [bag[i], bag[j]] = [bag[j], bag[i]];
+function bag(list) {
+  let left = [];
+  return () => {
+    if (!left.length) {
+      left = [...list];
+      for (let i = left.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [left[i], left[j]] = [left[j], left[i]];
+      }
     }
-  }
-  return bag.pop();
+    return left.pop();
+  };
+}
+const nextSpecial = bag(ALL_SPECIALS);
+const nextCalm = bag(CALM);
+
+function remember() {
+  if (window.innerWidth) spot = x / window.innerWidth;
+  vscode.setState({ spot, specialAt });
 }
 
-function say(text, now, delay = 0, ms = 2200) {
-  speech = { text, from: now + delay, to: now + delay + ms };
+function say(text, now, delay = 0, ms = 2600) {
+  if (bubbles) speech = { text, from: now + delay, to: now + delay + ms };
 }
 
-function play(next, now = performance.now()) {
+function play(next, now = performance.now(), start = now) {
+  speech.to = 0;
+  if (lift > 0 && !next.path) return drop(now);
   mode = 'anim';
   anim = next;
-  since = now;
-  speech.to = 0;
+  since = start;
+  from = x;
   if (next.say) say(next.say, now, next.sayAt || 0);
 }
 
-function relax(now, ms = 900 + Math.random() * 2600) {
-  mode = 'rest';
-  anim = null;
+function drop(now) {
+  mode = 'fall';
+  anim = DRAGGED;
   since = now;
-  until = now + ms;
+  vx = 0;
+  vy = 0;
+  fallPeak = lift;
 }
 
-function decide(now) {
-  if (roam && Math.random() < 0.3) {
-    const margin = HALF * scale;
-    target = margin + Math.random() * Math.max(0, window.innerWidth - margin * 2);
-    mode = 'walk';
-    anim = WALK;
-    since = now;
-  } else {
-    let next = nextIdle();
-    if (!roam && (next.id === 'skate' || next.id === 'scuttle')) next = nextIdle();
-    play(next, now);
+/** A walk to somewhere properly different, so he uses the whole width. */
+function stroll(now) {
+  const lo = clampX(0);
+  const hi = clampX(window.innerWidth);
+  const range = hi - lo;
+  if (range < 8) return false;
+  do target = lo + Math.random() * range;
+  while (Math.abs(target - x) < range * 0.35);
+  mode = 'walk';
+  anim = WALK;
+  since = now;
+  return true;
+}
+
+function startJob(now) {
+  job.shown = working(job);
+  job.startedAt = now;
+  play(job.shown, now);
+}
+
+/** Decide what comes next, once an animation or walk is over. */
+function next(now) {
+  remember();
+  if (job && !job.finished) {
+    if (job.showingResult) job.finished = true;
+    else return startJob(now);
+  }
+  if (job?.finished) job = null;
+
+  if (Date.now() >= specialAt) {
+    specialAt = Date.now() + between(1, 10) * MINUTE;
+    remember();
+    return play(nextSpecial(), now);
+  }
+  if (roam && Date.now() >= strollAt) {
+    strollAt = Date.now() + between(20, 60) * 1000;
+    if (stroll(now)) return;
+  }
+  play(nextCalm(), now);
+}
+
+function updateJob(update, now) {
+  if (!update) {
+    if (job) {
+      job = null;
+      if (mode === 'anim') next(now);
+    }
+    return;
+  }
+  if (!job || job.id !== update.id) {
+    job = { ...update };
+    if (mode === 'anim' || mode === 'walk') startJob(now);
+    return;
+  }
+  const phase = job.phase;
+  Object.assign(job, update);
+  // a new phase changes what he is doing; progress numbers are picked up on the fly
+  if (phase !== job.phase && job.shown && anim === job.shown) {
+    job.shown = working(job);
+    anim = job.shown;
   }
 }
 
 function spawn(now) {
   x = clampX(spot * window.innerWidth);
-  lift = groundY() + 20 * scale; // drop in from above the view
+  lift = Math.min(groundY() + 20 * scale, 180); // drop in from above
   vx = 0;
   vy = 0;
   fallPeak = 0;
@@ -108,40 +181,34 @@ function spawn(now) {
 
 function land(now) {
   lift = 0;
-  const hard = fallPeak > Math.max(140, 60 * scale) && Math.abs(vy) > 420;
-  if (hard && speech.text !== 'Ferris here!') {
-    play(DIZZY, now);
-  } else {
-    mode = 'anim';
-    anim = LANDING;
-    since = now;
-  }
+  const hard = fallPeak > Math.max(220, 90 * scale) && Math.abs(vy) > 520;
   vx = 0;
   vy = 0;
   remember();
-}
-
-function remember() {
-  if (!window.innerWidth) return;
-  spot = x / window.innerWidth;
-  vscode.setState({ spot });
+  play(hard ? DIZZY : LANDING, now);
 }
 
 function step(now, dt) {
   const t = now - since;
-  if (mode === 'rest' && now >= until) decide(now);
-  else if (mode === 'anim') {
-    if (t >= anim.ms) {
-      relax(now);
-      remember();
+  if (mode === 'anim') {
+    // a finished command cuts the work short and shows how it went
+    if (job?.state && job.state !== 'running' && !job.showingResult && job.startedAt && now - job.startedAt >= MIN_JOB) {
+      job.showingResult = true;
+      lift = 0;
+      play(result(job), now);
+    } else if (t >= anim.ms) {
+      lift = 0;
+      next(now);
+    } else if (job && anim === job.shown && job.phase === 'running' && t > 12000) {
+      // a long-running program: settle down and only keep a quiet eye on it
+      job.shown = { ...CALM[0], ms: Infinity, id: 'job-quiet' };
+      anim = job.shown;
+      since = now;
     }
   } else if (mode === 'walk') {
     const dir = Math.sign(target - x);
-    x += dir * 22 * scale * dt;
-    if (Math.abs(target - x) < 2 || Math.sign(target - x) !== dir) {
-      relax(now);
-      remember();
-    }
+    x += dir * 13 * scale * dt;
+    if (Math.abs(target - x) < 2 || Math.sign(target - x) !== dir) next(now);
   } else if (mode === 'fall') {
     vy -= GRAVITY * dt;
     lift += vy * dt;
@@ -152,38 +219,45 @@ function step(now, dt) {
       vx = -vx * 0.6;
     }
     if (lift <= 0) land(now);
-  } else if (mode === 'leave' && t > 700) {
-    mode = 'gone';
+  }
+}
+
+/** Where the running animation wants him to be. */
+function move(now, dt) {
+  if (mode !== 'anim') return;
+  const t = now - since;
+  if (anim.path) {
+    const at = anim.path(Math.min(1, t / anim.ms));
+    const blend = Math.min(1, t / 700);
+    const lo = clampX(0);
+    const goal = lo + at.x * (clampX(window.innerWidth) - lo);
+    x = from + (goal - from) * blend;
+    lift = at.y * flyRoom() * blend;
+  } else if (anim.ms > 1700 && !CALM.includes(anim)) {
+    // props are wider than he is: step away from the walls first
+    const room = clampX(x, W / 2);
+    x += Math.sign(room - x) * Math.min(Math.abs(room - x), 60 * scale * dt);
   }
 }
 
 function currentPose(now) {
   const pose = defaultPose();
   const t = now - since;
-  if (mode === 'rest') {
-    rest(pose, t);
-    if (cursor) {
+  anim?.run(pose, t);
+  if (mode === 'walk') pose.lookX = Math.sign(target - x);
+  if (mode === 'anim' && CALM.includes(anim)) {
+    if (cursor && cursor.y > 0) {
       const dx = cursor.x - x;
-      const dy = cursor.y - (groundY() - 10 * scale);
-      pose.lookX = Math.abs(dx) < 6 * scale ? 0 : Math.sign(dx);
-      pose.lookY = dy < -20 * scale ? -1 : 0;
+      pose.lookX = Math.abs(dx) < 8 * scale ? 0 : Math.sign(dx);
     }
     if (hovering) pose.eyes = 'happy';
-  } else if (mode === 'leave') {
-    pose.clip = true;
-    pose.eyes = 'happy';
-    pose.clawR.y = -8;
-    pose.dy = Math.round(Math.max(0, t - 250) / 22);
-  } else if (anim) {
-    anim.run(pose, t);
-    if (mode === 'walk') pose.lookX = Math.sign(target - x);
   }
   return pose;
 }
 
+let drawn = '';
 function draw(pose) {
-  const ratio = window.devicePixelRatio || 1;
-  const size = scale * ratio;
+  const size = scale * (window.devicePixelRatio || 1);
   const buf = compose(pose);
   const key = `${size}|${buf.join()}`;
   if (key === drawn) return;
@@ -215,10 +289,10 @@ function place(now) {
   hit.style.transform = `translate(${Math.round(x - HALF * scale)}px, ${Math.round(groundY() - 18 * scale - lift)}px)`;
 
   const talking = now >= speech.from && now < speech.to;
-  const text = talking ? speech.text : hovering && mode !== 'drag' ? 'Ferris 🦀' : '';
-  bubble.hidden = !text || mode === 'leave';
+  const words = talking ? speech.text : hovering && mode !== 'drag' ? 'Ferris 🦀' : '';
+  bubble.hidden = !bubbles || !words;
   if (bubble.hidden) return;
-  if (bubble.textContent !== text) bubble.textContent = text;
+  if (bubble.textContent !== words) bubble.textContent = words;
   const wide = bubble.offsetWidth;
   const fit = (value) => Math.min(Math.max(value, 3), Math.max(3, window.innerWidth - wide - 3));
   let left = fit(x - wide / 2);
@@ -233,24 +307,25 @@ function place(now) {
 }
 
 let last = performance.now();
+let posedAt = 0;
+let pose = defaultPose();
 function tick(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
-  if (mode !== 'gone' && window.innerHeight > 0) {
+  const visible = mode !== 'gone' && window.innerHeight > 0;
+  if (visible) {
     step(now, dt);
-    if (mode !== 'gone') {
-      const pose = currentPose(now);
-      if (mode === 'anim' && pose.move) {
-        x += pose.move * scale * dt;
-        if (x !== clampX(x)) x = clampX(x);
-      }
+    move(now, dt);
+    // pixel art needs few frames; only the movement runs at full rate
+    if (now - posedAt > 60) {
+      posedAt = now;
+      pose = currentPose(now);
       draw(pose);
-      place(now);
     }
+    place(now);
   }
-  const visible = mode !== 'gone';
   canvas.hidden = !visible;
-  hit.hidden = !visible || mode === 'leave';
+  hit.hidden = !visible;
   if (!visible) bubble.hidden = true;
   requestAnimationFrame(tick);
 }
@@ -275,6 +350,7 @@ hit.addEventListener('pointermove', (e) => {
     anim = DRAGGED;
     since = performance.now();
     hit.classList.add('held');
+    speech.to = 0;
     say('put me down!', since, 300, 1400);
   }
   x = clampX(e.clientX - press.offX);
@@ -292,10 +368,9 @@ function release(e) {
     const first = press.trail[0];
     const end = press.trail[press.trail.length - 1];
     const span = first && end && now - end.t < 80 ? (end.t - first.t) / 1000 : 0;
+    drop(now);
     vx = span > 0 ? Math.max(-700, Math.min(700, (end.x - first.x) / span)) : 0;
     vy = span > 0 ? Math.max(-700, Math.min(500, -(end.y - first.y) / span)) : 0;
-    fallPeak = lift;
-    mode = 'fall';
     speech.to = 0;
   } else if (e.type === 'pointerup') poke(now);
   press = null;
@@ -306,14 +381,14 @@ hit.addEventListener('lostpointercapture', release);
 window.addEventListener('blur', () => press && release({ pointerId: press.id, type: 'blur' }));
 
 function poke(now) {
-  if (mode === 'fall' || mode === 'leave') return;
+  if (mode === 'fall') return;
   clicks = [...clicks.filter((c) => now - c < 2500), now];
   const previous = clicks[clicks.length - 2];
   if (clicks.length >= 5) {
     clicks = [];
     play(DIZZY, now);
-  } else if (previous && now - previous < 350) play(REACTIONS.find((r) => r.id === 'spin'), now);
-  else if (anim?.id === 'sleep') play(REACTIONS.find((r) => r.id === 'startle'), now);
+  } else if (previous && now - previous < 350) play(reaction('spin'), now);
+  else if (anim?.id === 'sleep') play(reaction('startle'), now);
   else play(pick(REACTIONS.filter((r) => r.id !== 'spin')), now);
 }
 
@@ -321,7 +396,6 @@ hit.addEventListener('pointerenter', () => (hovering = true));
 hit.addEventListener('pointerleave', () => (hovering = false));
 window.addEventListener('pointermove', (e) => (cursor = { x: e.clientX, y: e.clientY }));
 document.addEventListener('pointerleave', () => (cursor = null));
-ledge.addEventListener('click', () => vscode.postMessage({ type: 'focusTerminal' }));
 
 window.addEventListener('resize', () => {
   if (mode === 'gone') return;
@@ -337,27 +411,25 @@ window.addEventListener('message', ({ data }) => {
   if (data.type === 'state') {
     scale = data.size;
     roam = data.roam;
-    if (mode === 'walk' && !roam) relax(now);
+    bubbles = data.bubbles;
     if (mode !== 'gone') x = clampX(x);
-    ledge.querySelector('.name').textContent = data.hasTerminal ? data.terminalName || 'terminal' : 'no terminal';
-    document.body.classList.toggle('empty', !data.hasTerminal);
+    if (mode === 'walk' && !roam) next(now);
     if (data.hasTerminal && !present) spawn(now);
     else if (!data.hasTerminal && present) {
-      mode = 'leave';
-      anim = null;
-      since = now;
-      lift = 0;
+      mode = 'gone';
       press = null;
+      job = null;
     }
     present = data.hasTerminal;
+    if (present && data.job) updateJob(data.job, now);
+  } else if (data.type === 'job') {
+    if (present) updateJob(data.job, now);
   } else if (data.type === 'do' && present && mode !== 'drag' && mode !== 'fall') {
-    if (data.action === 'trick') play(nextIdle(), now);
-    else if (data.action === 'greet') play(REACTIONS.find((r) => r.id === 'greet'), now);
-    else if (data.action === 'nap') play({ ...IDLE.find((a) => a.id === 'sleep'), ms: 60000 }, now);
-    else if (data.action === 'play') {
-      const found = [...IDLE, ...REACTIONS, DIZZY].find((a) => a.id === data.id);
-      if (found) play(found, now);
-    }
+    if (data.action === 'trick') play(nextSpecial(), now);
+    else if (data.action === 'greet') {
+      if (!bubbles) speech.to = 0;
+      play(reaction('greet'), now);
+    } else if (data.action === 'nap') play({ ...SPECIAL.find((a) => a.id === 'sleep'), ms: MINUTE }, now);
   }
 });
 

@@ -42,6 +42,27 @@ export function rect(buf, x, y, w, h, color) {
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(buf, x + i, y + j, color);
 }
 
+// 3x5 pixel font, five rows of three bits each
+const GLYPHS = {
+  A: '75755', B: '65656', C: '74447', D: '65556', E: '74647', F: '74644', G: '74557', H: '55755', I: '72227',
+  J: '11157', K: '55655', L: '44447', M: '57755', N: '65555', O: '75557', P: '75744', Q: '75571', R: '65655',
+  S: '74717', T: '72222', U: '55557', V: '55552', W: '55775', X: '55255', Y: '55222', Z: '71247',
+  0: '75557', 1: '26227', 2: '71747', 3: '71717', 4: '55711', 5: '74717', 6: '74757', 7: '71111', 8: '75757', 9: '75717',
+  '/': '11244', '%': '51245', '!': '22202', '?': '71302', '.': '00002', '-': '00700', ' ': '00000',
+};
+
+export const textWidth = (str) => str.length * 4 - 1;
+
+export function text(buf, str, x, y, color) {
+  [...str.toUpperCase()].forEach((char, i) => {
+    const rows = GLYPHS[char] || GLYPHS['?'];
+    for (let j = 0; j < 5; j++) {
+      const bits = Number(rows[j]);
+      for (let k = 0; k < 3; k++) if (bits & (4 >> k)) set(buf, x + i * 4 + k, y + j, color);
+    }
+  });
+}
+
 /** Draw an ASCII sprite; each letter is a COLORS key, '.' is transparent. */
 export function art(buf, rows, x, y, { flip = false, swap } = {}) {
   rows.forEach((row, j) => {

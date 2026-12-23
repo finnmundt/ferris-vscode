@@ -90,17 +90,7 @@ export function rest(p, t) {
   if (t % 3100 > 2950) p.eyes = 'closed';
 }
 
-export const IDLE = [
-  { id: 'blink', label: 'Blinking', ms: 2200, run(p, t) {
-    rest(p, t);
-    if ((t > 400 && t < 520) || (t > 800 && t < 920) || (t > 1700 && t < 1850)) p.eyes = 'closed';
-  } },
-  { id: 'look', label: 'Looking around', ms: 3600, run(p, t) {
-    rest(p, t);
-    const seq = [-1, -1, 0, 1, 1, 0, 0, 0, 0];
-    p.lookX = seq[Math.floor(t / 400)] || 0;
-    p.lookY = t > 2400 && t < 3200 ? -1 : 0;
-  } },
+export const SPECIAL = [
   { id: 'wave', label: 'Waving', ms: 2600, say: 'Hi! I\'m Ferris!', run(p, t) {
     p.clawR.y = -8 + wave(t, 420, 2);
     p.clawR.x = -wave(t, 420, 1);
@@ -326,7 +316,8 @@ export const IDLE = [
       }
     });
   } },
-  { id: 'butterfly', label: 'Chasing a butterfly', ms: 5200, run(p, t) {
+  { id: 'butterfly', label: 'Chasing a butterfly', ms: 6500,
+    path: (u) => ({ x: 0.5 + 0.42 * Math.sin(u * Math.PI * 3), y: 0 }), run(p, t) {
     const a = t / 800;
     const x = Math.sin(a) * 22;
     const y = -13 + Math.sin(a * 2.3) * 4;
@@ -336,9 +327,10 @@ export const IDLE = [
     if (Math.abs(x) > 16) (x < 0 ? p.clawL : p.clawR).y = -6;
     front(p, (b, f) => art(b, frame(t, 140) ? WINGS_UP : WINGS_DOWN, f.cx + x - 3, f.top + y));
   } },
-  { id: 'balloon', label: 'Holding a balloon', ms: 4600, run(p, t) {
-    const lift = t > 1200 && t < 3600 ? arc((t - 1200) / 2400, 9) : 0;
-    p.dy = lift;
+  { id: 'balloon', label: 'Floating with a balloon', ms: 7000,
+    path: (u) => ({ x: 0.5 + 0.3 * Math.sin(u * Math.PI * 2), y: u > 0.15 && u < 0.9 ? Math.sin(((u - 0.15) / 0.75) * Math.PI) * 0.7 : 0 }),
+    run(p, t) {
+    const lift = t > 1100 && t < 6300 ? -5 : 0;
     p.legs = lift < 0 ? (frame(t, 250) ? 'flail0' : 'flail1') : 'stand';
     p.clawR.y = -6;
     p.clawR.open = false;
@@ -403,25 +395,27 @@ export const IDLE = [
     p.mouth = down ? 'wavy' : 'flat';
     if (down) front(p, (b, f) => { rect(b, f.cx - 16, f.top, 1, 2, 'B'); rect(b, f.cx + 15, f.top + 2, 1, 2, 'B'); });
   } },
-  { id: 'skate', label: 'Skateboarding', ms: 4200, say: 'wheee', run(p, t) {
-    p.move = t < 2100 ? 26 : -26;
-    p.dy = -3;
-    p.legs = 'tuck';
-    p.clawL.y = -4 + wave(t, 700, 2);
-    p.clawR.y = -4 - wave(t, 700, 2);
-    p.eyes = 'happy';
-    p.mouth = 'grin';
-    front(p, (b, f) => {
-      rect(b, f.cx - 13, GROUND - 3, 26, 1, 'V');
-      for (const x of [-10, 8]) { rect(b, f.cx + x, GROUND - 2, 3, 2, 'D'); set(b, f.cx + x + frame(t, 80, 3), GROUND - 2 + frame(t, 80), 'W'); }
-    });
-  } },
-  { id: 'scuttle', label: 'Scuttling sideways', ms: 3200, run(p, t) {
-    p.move = 30;
-    p.legs = frame(t, 90) ? 'walk0' : 'walk1';
-    p.lookX = 1;
-    p.bob = frame(t, 180);
-  } },
+  { id: 'skate', label: 'Skateboarding', ms: 6000, say: 'wheee',
+    path: (u) => ({ x: u < 0.5 ? u * 2 : 2 - u * 2, y: u > 0.22 && u < 0.3 ? Math.sin(((u - 0.22) / 0.08) * Math.PI) * 0.12 : 0 }),
+    run(p, t) {
+      p.dy = -3;
+      p.legs = 'tuck';
+      p.clawL.y = -4 + wave(t, 700, 2);
+      p.clawR.y = -4 - wave(t, 700, 2);
+      p.eyes = 'happy';
+      p.mouth = 'grin';
+      front(p, (b, f) => {
+        rect(b, f.cx - 13, GROUND - 3, 26, 1, 'V');
+        for (const x of [-10, 8]) { rect(b, f.cx + x, GROUND - 2, 3, 2, 'D'); set(b, f.cx + x + frame(t, 80, 3), GROUND - 2 + frame(t, 80), 'W'); }
+      });
+    } },
+  { id: 'scuttle', label: 'Scuttling sideways', ms: 5000,
+    path: (u) => ({ x: 0.5 + 0.5 * Math.sin(u * Math.PI * 3), y: 0 }),
+    run(p, t) {
+      p.legs = frame(t, 90) ? 'walk0' : 'walk1';
+      p.lookX = Math.cos((t / 5000) * Math.PI * 3) > 0 ? 1 : -1;
+      p.bob = frame(t, 180);
+    } },
   { id: 'crown', label: 'Feeling royal', ms: 3600, say: 'most loved language', run(p, t) {
     hat(p, CROWN);
     p.eyes = 'half';
@@ -452,7 +446,8 @@ export const IDLE = [
       if (t > 2200 && t < 2450) for (let i = 0; i < 60; i++) set(b, f.cx - 26 + ((i * 7) % 24), f.top - 12 + ((i * 11) % 22), 'W');
     });
   } },
-  { id: 'rave', label: 'Crab rave', ms: 5200, say: '🦀🦀🦀', run(p, t) {
+  { id: 'rave', label: 'Crab rave', ms: 7000, say: '🦀🦀🦀',
+    path: (u) => ({ x: 0.5 + 0.45 * Math.sin(u * Math.PI * 4), y: 0 }), run(p, t) {
     const beat = frame(t, 260, 4);
     const tints = [null, { O: 'V', S: '#6d3fd6', L: '#c3a5ff' }, { O: 'G', S: '#25a04c', L: '#8ff0ac' }, { O: 'B', S: '#2378c4', L: '#97d0ff' }];
     p.tint = tints[frame(t, 520, 4)];

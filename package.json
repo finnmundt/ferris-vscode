@@ -1,13 +1,13 @@
 {
   "name": "ferris-pet",
   "displayName": "Ferris: Terminal Pet",
-  "description": "Ferris the Rust crab hangs out in your VS Code sidebar, standing on a tiny terminal, in 8-bit.",
-  "version": "1.0.0",
+  "description": "Ferris the Rust crab stands on top of your VS Code terminal, in 8-bit, and acts out your cargo commands.",
+  "version": "1.1.0",
   "publisher": "local",
   "license": "MIT",
   "icon": "media/icon.png",
   "engines": {
-    "vscode": "^1.90.0"
+    "vscode": "^1.106.0"
   },
   "categories": [
     "Other"
@@ -17,7 +17,9 @@
     "rust",
     "pet",
     "terminal",
-    "pixel"
+    "pixel",
+    "cargo",
+    "crab"
   ],
   "extensionKind": [
     "ui"
@@ -25,13 +27,19 @@
   "main": "./extension.js",
   "contributes": {
     "views": {
-      "explorer": [
+      "ferris": [
         {
           "type": "webview",
-          "id": "ferris.view",
+          "id": "ferris.home",
           "name": "Ferris",
-          "visibility": "visible",
-          "icon": "media/view.svg"
+          "icon": "media/view.svg",
+          "when": "view.terminal.visible"
+        },
+        {
+          "id": "ferris.away",
+          "name": "Ferris",
+          "icon": "media/view.svg",
+          "when": "!view.terminal.visible"
         }
       ]
     },
@@ -49,6 +57,11 @@
           "type": "boolean",
           "default": true,
           "description": "Let Ferris walk around on his own."
+        },
+        "ferris.speechBubbles": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show what Ferris says in speech bubbles."
         }
       }
     },
@@ -76,6 +89,11 @@
       {
         "command": "ferris.toggleRoam",
         "title": "Toggle Walking Around",
+        "category": "Ferris"
+      },
+      {
+        "command": "ferris.toggleBubbles",
+        "title": "Toggle Speech Bubbles",
         "category": "Ferris"
       },
       {
@@ -129,28 +147,33 @@
       "webview/context": [
         {
           "submenu": "ferris.sizeMenu",
-          "when": "webviewId == 'ferris.view'",
+          "when": "webviewId == 'ferris.home'",
           "group": "1_size@1"
         },
         {
           "command": "ferris.trick",
-          "when": "webviewId == 'ferris.view'",
+          "when": "webviewId == 'ferris.home'",
           "group": "2_play@1"
         },
         {
           "command": "ferris.greet",
-          "when": "webviewId == 'ferris.view'",
+          "when": "webviewId == 'ferris.home'",
           "group": "2_play@2"
         },
         {
           "command": "ferris.nap",
-          "when": "webviewId == 'ferris.view'",
+          "when": "webviewId == 'ferris.home'",
           "group": "2_play@3"
         },
         {
           "command": "ferris.toggleRoam",
-          "when": "webviewId == 'ferris.view'",
+          "when": "webviewId == 'ferris.home'",
           "group": "3_more@1"
+        },
+        {
+          "command": "ferris.toggleBubbles",
+          "when": "webviewId == 'ferris.home'",
+          "group": "3_more@2"
         }
       ],
       "ferris.sizeMenu": [
@@ -213,7 +236,22 @@
           "when": "false"
         }
       ]
-    }
+    },
+    "viewsContainers": {
+      "secondarySidebar": [
+        {
+          "id": "ferris",
+          "title": "Ferris",
+          "icon": "media/view.svg"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "ferris.away",
+        "contents": "Ferris comes back with the terminal."
+      }
+    ]
   },
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",

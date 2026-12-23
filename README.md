@@ -1,37 +1,40 @@
 # Ferris: Terminal Pet
 
-Ferris the Rust crab, in 8-bit, hanging out in the **Explorer sidebar** on top of a tiny terminal ledge.
+Ferris the Rust crab, in 8-bit, standing on top of your VS Code terminal.
 
 ## Install
 
-    code --install-extension ferris-pet-1.0.0.vsix
+    code --install-extension ferris-pet-1.1.0.vsix
 
-That is the whole setup. Open the Explorer and look for the **Ferris** section at the bottom.
+That is the whole setup. Open a terminal: Ferris gets a column on the right, ending at the terminal's top edge.
+To achieve that he aligns the panel to the right, once. Change it back with **View: Set Panel Alignment to Center**.
+
+## What he does
+
+- **Mostly nothing much.** 15 calm idles (breathing, blinking, peeking at your code, dozing) and a slow stroll now and then.
+- **Every 1 to 10 minutes** one of 71 special animations: jetpack, surfing, snowman, fishing, crab rave...
+- **Rust commands.** `cargo build`, `run`, `test`, `check`, `clippy`, `clean`, `new`, `init`, `add`, `remove`, `update`,
+  `doc`, `fmt`, `publish`, `install`, `bench`, `fix`, `search`, plus `rustc` and `rustup`, each get their own scene and a
+  progress bar, then a cheer, a rain cloud or a shrug. The bar shows real counts when cargo prints them.
+  This needs VS Code's terminal shell integration (on by default). Commands and output are read locally and not stored.
 
 ## Playing with him
 
 | Do this | He does this |
 | --- | --- |
-| Click | Reacts (hearts, giggle, pinch, hop, says hello) |
+| Click | Reacts |
 | Double-click | Spins |
 | Click five times quickly | Gets dizzy |
-| Drag and let go | Flails, falls back onto the ledge. Flick to throw him. |
-| Right-click | Size, trick, say hi, nap, walking on/off |
-| Click the ledge | Focuses the terminal |
+| Drag and let go | Flails and falls back down. Flick to throw him. |
+| Right-click | Size, a trick right now, say hi, nap, walking on/off, **speech bubbles on/off** (off by default) |
 
-He has 40 idle animations plus the reactions.
+## Where he is
 
-At Large size and up, drag the Ferris section taller so his hats and balloons are not cut off.
+He is visible only while the terminal is on screen. His column can be dragged wider, and the Ferris view can be
+moved elsewhere like any VS Code view.
 
-## When he shows up
-
-Ferris drops in when a terminal is open and leaves when the last one is closed.
-
-## Why he is not on the terminal's border
-
-VS Code gives extensions no way to draw on the terminal panel. Doing it anyway means editing VS Code's own
-program files and redoing that after each update. This extension uses only the official API instead.
-For the same reason it knows whether a terminal *exists*, not whether the terminal panel is on screen.
+He cannot be drawn *over* the code editor: VS Code gives extensions no way to do that with a pet you can click and
+drag, short of editing VS Code's own program files.
 
 ## Development
 
