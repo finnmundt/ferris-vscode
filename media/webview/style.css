@@ -1,0 +1,123 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#ferris,
+#hit,
+#bubble {
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+#ferris {
+  z-index: 2;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+#hit {
+  z-index: 3;
+  cursor: grab;
+  touch-action: none;
+}
+
+#hit.held {
+  cursor: grabbing;
+}
+
+#bubble {
+  z-index: 4;
+  pointer-events: none;
+  max-width: calc(100% - 20px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 3px 7px;
+  font: 11px var(--vscode-editor-font-family, monospace);
+  color: #2b1100;
+  background: #fff6ec;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* stepped pixel border */
+  box-shadow: 0 -2px #f74c00, 0 2px #f74c00, -2px 0 #f74c00, 2px 0 #f74c00;
+}
+
+/* the top edge of a little terminal that Ferris stands on */
+#ledge {
+  position: fixed;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24px;
+  box-sizing: border-box;
+  border-top: 1px solid var(--vscode-panel-border, #808080);
+  background: var(--vscode-terminal-background, var(--vscode-panel-background, transparent));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  font: 11px var(--vscode-editor-font-family, monospace);
+  color: var(--vscode-terminal-foreground, var(--vscode-foreground));
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+#ledge .prompt {
+  color: #f74c00;
+  font-weight: bold;
+}
+
+#ledge .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.8;
+}
+
+#ledge .caret {
+  width: 6px;
+  height: 11px;
+  flex: none;
+  background: currentColor;
+  animation: blink 1.1s steps(1) infinite;
+}
+
+#ledge .tag {
+  margin-left: auto;
+  color: #f74c00;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+#hint {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: 34px;
+  display: none;
+  text-align: center;
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+body.empty #hint {
+  display: block;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}

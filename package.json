@@ -1,0 +1,225 @@
+{
+  "name": "ferris-pet",
+  "displayName": "Ferris: Terminal Pet",
+  "description": "Ferris the Rust crab hangs out in your VS Code sidebar, standing on a tiny terminal, in 8-bit.",
+  "version": "1.0.0",
+  "publisher": "local",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "ferris",
+    "rust",
+    "pet",
+    "terminal",
+    "pixel"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "type": "webview",
+          "id": "ferris.view",
+          "name": "Ferris",
+          "visibility": "visible",
+          "icon": "media/view.svg"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Ferris",
+      "properties": {
+        "ferris.size": {
+          "type": "number",
+          "default": 2,
+          "minimum": 1,
+          "maximum": 5,
+          "description": "How big Ferris is. You can also right-click his view."
+        },
+        "ferris.roam": {
+          "type": "boolean",
+          "default": true,
+          "description": "Let Ferris walk around on his own."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "ferris.show",
+        "title": "Show Ferris",
+        "category": "Ferris"
+      },
+      {
+        "command": "ferris.trick",
+        "title": "Do a Trick",
+        "category": "Ferris"
+      },
+      {
+        "command": "ferris.greet",
+        "title": "Say Hi",
+        "category": "Ferris"
+      },
+      {
+        "command": "ferris.nap",
+        "title": "Take a Nap",
+        "category": "Ferris"
+      },
+      {
+        "command": "ferris.toggleRoam",
+        "title": "Toggle Walking Around",
+        "category": "Ferris"
+      },
+      {
+        "command": "ferris.bigger",
+        "title": "Bigger",
+        "category": "Ferris"
+      },
+      {
+        "command": "ferris.smaller",
+        "title": "Smaller",
+        "category": "Ferris"
+      },
+      {
+        "command": "ferris.size.tiny",
+        "title": "Size: Tiny (1x)",
+        "category": "Ferris"
+      },
+      {
+        "command": "ferris.size.small",
+        "title": "Size: Small (1.5x)",
+        "category": "Ferris"
+      },
+      {
+        "command": "ferris.size.medium",
+        "title": "Size: Medium (2x)",
+        "category": "Ferris"
+      },
+      {
+        "command": "ferris.size.large",
+        "title": "Size: Large (3x)",
+        "category": "Ferris"
+      },
+      {
+        "command": "ferris.size.huge",
+        "title": "Size: Huge (4x)",
+        "category": "Ferris"
+      },
+      {
+        "command": "ferris.size.giant",
+        "title": "Size: Giant (5x)",
+        "category": "Ferris"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "ferris.sizeMenu",
+        "label": "Ferris Size"
+      }
+    ],
+    "menus": {
+      "webview/context": [
+        {
+          "submenu": "ferris.sizeMenu",
+          "when": "webviewId == 'ferris.view'",
+          "group": "1_size@1"
+        },
+        {
+          "command": "ferris.trick",
+          "when": "webviewId == 'ferris.view'",
+          "group": "2_play@1"
+        },
+        {
+          "command": "ferris.greet",
+          "when": "webviewId == 'ferris.view'",
+          "group": "2_play@2"
+        },
+        {
+          "command": "ferris.nap",
+          "when": "webviewId == 'ferris.view'",
+          "group": "2_play@3"
+        },
+        {
+          "command": "ferris.toggleRoam",
+          "when": "webviewId == 'ferris.view'",
+          "group": "3_more@1"
+        }
+      ],
+      "ferris.sizeMenu": [
+        {
+          "command": "ferris.bigger",
+          "group": "1_step@1"
+        },
+        {
+          "command": "ferris.smaller",
+          "group": "1_step@2"
+        },
+        {
+          "command": "ferris.size.tiny",
+          "group": "2_preset@1"
+        },
+        {
+          "command": "ferris.size.small",
+          "group": "2_preset@2"
+        },
+        {
+          "command": "ferris.size.medium",
+          "group": "2_preset@3"
+        },
+        {
+          "command": "ferris.size.large",
+          "group": "2_preset@4"
+        },
+        {
+          "command": "ferris.size.huge",
+          "group": "2_preset@5"
+        },
+        {
+          "command": "ferris.size.giant",
+          "group": "2_preset@6"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "ferris.size.tiny",
+          "when": "false"
+        },
+        {
+          "command": "ferris.size.small",
+          "when": "false"
+        },
+        {
+          "command": "ferris.size.medium",
+          "when": "false"
+        },
+        {
+          "command": "ferris.size.large",
+          "when": "false"
+        },
+        {
+          "command": "ferris.size.huge",
+          "when": "false"
+        },
+        {
+          "command": "ferris.size.giant",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "package": "npx --yes @vscode/vsce package --allow-missing-repository"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}
