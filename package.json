@@ -1,13 +1,13 @@
 {
   "name": "ferris-pet",
   "displayName": "Ferris: Terminal Pet",
-  "description": "Ferris the Rust crab stands on top of your VS Code terminal, in 8-bit, and acts out your cargo commands.",
-  "version": "1.1.0",
+  "description": "Ferris the Rust crab lives under your file explorer, in 8-bit, and acts out your cargo commands.",
+  "version": "1.2.0",
   "publisher": "local",
   "license": "MIT",
   "icon": "media/icon.png",
   "engines": {
-    "vscode": "^1.106.0"
+    "vscode": "^1.93.0"
   },
   "categories": [
     "Other"
@@ -27,19 +27,13 @@
   "main": "./extension.js",
   "contributes": {
     "views": {
-      "ferris": [
+      "explorer": [
         {
           "type": "webview",
-          "id": "ferris.home",
+          "id": "ferris.view",
           "name": "Ferris",
-          "icon": "media/view.svg",
-          "when": "view.terminal.visible"
-        },
-        {
-          "id": "ferris.away",
-          "name": "Ferris",
-          "icon": "media/view.svg",
-          "when": "!view.terminal.visible"
+          "visibility": "visible",
+          "icon": "media/view.svg"
         }
       ]
     },
@@ -87,13 +81,23 @@
         "category": "Ferris"
       },
       {
-        "command": "ferris.toggleRoam",
-        "title": "Toggle Walking Around",
+        "command": "ferris.walkingOn",
+        "title": "Turn Walking On",
         "category": "Ferris"
       },
       {
-        "command": "ferris.toggleBubbles",
-        "title": "Toggle Speech Bubbles",
+        "command": "ferris.walkingOff",
+        "title": "Turn Walking Off",
+        "category": "Ferris"
+      },
+      {
+        "command": "ferris.bubblesOn",
+        "title": "Turn Speech Bubbles On",
+        "category": "Ferris"
+      },
+      {
+        "command": "ferris.bubblesOff",
+        "title": "Turn Speech Bubbles Off",
         "category": "Ferris"
       },
       {
@@ -147,32 +151,42 @@
       "webview/context": [
         {
           "submenu": "ferris.sizeMenu",
-          "when": "webviewId == 'ferris.home'",
+          "when": "webviewId == 'ferris.view'",
           "group": "1_size@1"
         },
         {
           "command": "ferris.trick",
-          "when": "webviewId == 'ferris.home'",
+          "when": "webviewId == 'ferris.view'",
           "group": "2_play@1"
         },
         {
           "command": "ferris.greet",
-          "when": "webviewId == 'ferris.home'",
+          "when": "webviewId == 'ferris.view'",
           "group": "2_play@2"
         },
         {
           "command": "ferris.nap",
-          "when": "webviewId == 'ferris.home'",
+          "when": "webviewId == 'ferris.view'",
           "group": "2_play@3"
         },
         {
-          "command": "ferris.toggleRoam",
-          "when": "webviewId == 'ferris.home'",
+          "command": "ferris.walkingOn",
+          "when": "webviewId == 'ferris.view' && !config.ferris.roam",
           "group": "3_more@1"
         },
         {
-          "command": "ferris.toggleBubbles",
-          "when": "webviewId == 'ferris.home'",
+          "command": "ferris.walkingOff",
+          "when": "webviewId == 'ferris.view' && config.ferris.roam",
+          "group": "3_more@1"
+        },
+        {
+          "command": "ferris.bubblesOn",
+          "when": "webviewId == 'ferris.view' && !config.ferris.speechBubbles",
+          "group": "3_more@2"
+        },
+        {
+          "command": "ferris.bubblesOff",
+          "when": "webviewId == 'ferris.view' && config.ferris.speechBubbles",
           "group": "3_more@2"
         }
       ],
@@ -234,24 +248,25 @@
         {
           "command": "ferris.size.giant",
           "when": "false"
-        }
-      ]
-    },
-    "viewsContainers": {
-      "secondarySidebar": [
+        },
         {
-          "id": "ferris",
-          "title": "Ferris",
-          "icon": "media/view.svg"
+          "command": "ferris.walkingOn",
+          "when": "!config.ferris.roam"
+        },
+        {
+          "command": "ferris.walkingOff",
+          "when": "config.ferris.roam"
+        },
+        {
+          "command": "ferris.bubblesOn",
+          "when": "!config.ferris.speechBubbles"
+        },
+        {
+          "command": "ferris.bubblesOff",
+          "when": "config.ferris.speechBubbles"
         }
       ]
-    },
-    "viewsWelcome": [
-      {
-        "view": "ferris.away",
-        "contents": "Ferris comes back with the terminal."
-      }
-    ]
+    }
   },
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",

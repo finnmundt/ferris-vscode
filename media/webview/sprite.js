@@ -160,7 +160,7 @@ export function defaultPose() {
     tint: null, // { fromColor: toColor }
     back: [], // painters drawn behind Ferris
     front: [], // painters drawn in front
-    move: 0, // logical px per second along the border
+    hudY: 0, // pushes the progress bar down when the view is too low for it
   };
 }
 

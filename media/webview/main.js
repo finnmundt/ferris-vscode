@@ -1,25 +1,26 @@
 // Runs inside the Ferris view: behaviour, movement, mouse handling.
 
 import { W, H, GROUND, compose, defaultPose } from './sprite.js';
-import { SPECIAL, REACTIONS, DIZZY, DRAGGED, LANDING, WALK } from './animations.js';
-import { ADVENTURES } from './adventures.js';
+import { REACTIONS, DIZZY, DRAGGED, LANDING, WALK } from './animations.js';
+import { SPECIALS } from './pace.js';
 import { CALM } from './calm.js';
-import { working, result } from './jobs.js';
+import { WORK, kindOf, working, result } from './jobs.js';
 
 const vscode = acquireVsCodeApi();
 const $ = (id) => document.getElementById(id);
 const canvas = $('ferris');
 const hit = $('hit');
 const bubble = $('bubble');
+const ledge = $('ledge');
 const ctx = canvas.getContext('2d');
 
-const ALL_SPECIALS = [...SPECIAL, ...ADVENTURES];
-const FLOOR = 2; // css px between his feet and the bottom edge of the view
+const LEDGE = 24; // height of the terminal ledge he stands on, matches style.css
 const GRAVITY = 1400;
 const HALF = 21; // half of Ferris' width in logical px, claws included
 const TALL = 22; // his height in logical px, raised claws included
 const MINUTE = 60000;
-const MIN_JOB = 2500; // even an instant command gets a moment of work
+const MIN_JOB = 4000; // even an instant command gets long enough to watch the scene
+const WAIT = [1, 5]; // minutes between special animations
 
 const between = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -32,7 +33,7 @@ let bubbles = false;
 let present = false;
 let spot = saved.spot ?? 0.7; // position along the floor, 0..1
 // wall-clock times, so switching views does not restart the wait
-let specialAt = saved.specialAt > Date.now() ? saved.specialAt : Date.now() + between(1, 10) * MINUTE;
+let specialAt = saved.specialAt > Date.now() && saved.specialAt < Date.now() + WAIT[1] * MINUTE ? saved.specialAt : Date.now() + between(...WAIT) * MINUTE;
 let strollAt = Date.now() + between(15, 45) * 1000;
 
 let x = 0;
@@ -41,7 +42,7 @@ let vx = 0;
 let vy = 0;
 let fallPeak = 0;
 
-let mode = 'gone'; // gone | anim | walk | drag | fall
+let mode = 'gone'; // gone | anim | walk | drag | fall | leave
 let anim = null;
 let since = 0;
 let from = 0; // x when the current animation began
@@ -51,9 +52,10 @@ let cursor = null;
 let hovering = false;
 let speech = { text: '', from: 0, to: 0 };
 
-const groundY = () => window.innerHeight - FLOOR;
+const groundY = () => window.innerHeight - LEDGE;
 const maxLift = () => Math.max(0, groundY() - TALL * scale);
-const flyRoom = () => Math.max(0, groundY() - 46 * scale); // leaves space for what flies above him
+// leaves space for what flies above him, without grounding him when the view is low
+const flyRoom = () => Math.max(groundY() - 46 * scale, maxLift() * 0.6);
 function clampX(value, half = HALF) {
   const margin = half * scale;
   const width = window.innerWidth;
@@ -73,8 +75,10 @@ function bag(list) {
     return left.pop();
   };
 }
-const nextSpecial = bag(ALL_SPECIALS);
+const nextSpecial = bag(SPECIALS);
 const nextCalm = bag(CALM);
+// one bag of scenes per command, so all five come up before one repeats
+const scenes = Object.fromEntries(Object.entries(WORK).map(([kind, list]) => [kind, bag(list.map((_, i) => i))]));
 
 function remember() {
   if (window.innerWidth) spot = x / window.innerWidth;
@@ -118,8 +122,14 @@ function stroll(now) {
   return true;
 }
 
+function sceneFor(job) {
+  const kind = kindOf(job);
+  if (job.scene?.kind !== kind) job.scene = { kind, variant: scenes[kind]() };
+  return working(job, job.scene.variant);
+}
+
 function startJob(now) {
-  job.shown = working(job);
+  job.shown = sceneFor(job);
   job.startedAt = now;
   play(job.shown, now);
 }
@@ -134,7 +144,7 @@ function next(now) {
   if (job?.finished) job = null;
 
   if (Date.now() >= specialAt) {
-    specialAt = Date.now() + between(1, 10) * MINUTE;
+    specialAt = Date.now() + between(...WAIT) * MINUTE;
     remember();
     return play(nextSpecial(), now);
   }
@@ -162,7 +172,7 @@ function updateJob(update, now) {
   Object.assign(job, update);
   // a new phase changes what he is doing; progress numbers are picked up on the fly
   if (phase !== job.phase && job.shown && anim === job.shown) {
-    job.shown = working(job);
+    job.shown = sceneFor(job);
     anim = job.shown;
   }
 }
@@ -209,6 +219,8 @@ function step(now, dt) {
     const dir = Math.sign(target - x);
     x += dir * 13 * scale * dt;
     if (Math.abs(target - x) < 2 || Math.sign(target - x) !== dir) next(now);
+  } else if (mode === 'leave' && t > 700) {
+    mode = 'gone';
   } else if (mode === 'fall') {
     vy -= GRAVITY * dt;
     lift += vy * dt;
@@ -243,6 +255,16 @@ function move(now, dt) {
 function currentPose(now) {
   const pose = defaultPose();
   const t = now - since;
+  if (mode === 'leave') {
+    // wave, then slip down behind the ledge
+    pose.clip = true;
+    pose.eyes = 'happy';
+    pose.clawR.y = -8;
+    pose.dy = Math.round(Math.max(0, t - 250) / 22);
+    return pose;
+  }
+  // at large sizes the top of the canvas is outside the view: keep the progress bar inside
+  pose.hudY = Math.max(0, Math.ceil((48 * scale + lift - groundY()) / scale));
   anim?.run(pose, t);
   if (mode === 'walk') pose.lookX = Math.sign(target - x);
   if (mode === 'anim' && CALM.includes(anim)) {
@@ -290,7 +312,7 @@ function place(now) {
 
   const talking = now >= speech.from && now < speech.to;
   const words = talking ? speech.text : hovering && mode !== 'drag' ? 'Ferris 🦀' : '';
-  bubble.hidden = !bubbles || !words;
+  bubble.hidden = !bubbles || !words || mode === 'leave';
   if (bubble.hidden) return;
   if (bubble.textContent !== words) bubble.textContent = words;
   const wide = bubble.offsetWidth;
@@ -325,7 +347,7 @@ function tick(now) {
     place(now);
   }
   canvas.hidden = !visible;
-  hit.hidden = !visible;
+  hit.hidden = !visible || mode === 'leave';
   if (!visible) bubble.hidden = true;
   requestAnimationFrame(tick);
 }
@@ -381,7 +403,7 @@ hit.addEventListener('lostpointercapture', release);
 window.addEventListener('blur', () => press && release({ pointerId: press.id, type: 'blur' }));
 
 function poke(now) {
-  if (mode === 'fall') return;
+  if (mode === 'fall' || mode === 'leave') return;
   clicks = [...clicks.filter((c) => now - c < 2500), now];
   const previous = clicks[clicks.length - 2];
   if (clicks.length >= 5) {
@@ -396,6 +418,7 @@ hit.addEventListener('pointerenter', () => (hovering = true));
 hit.addEventListener('pointerleave', () => (hovering = false));
 window.addEventListener('pointermove', (e) => (cursor = { x: e.clientX, y: e.clientY }));
 document.addEventListener('pointerleave', () => (cursor = null));
+ledge.addEventListener('click', () => vscode.postMessage({ type: 'focusTerminal' }));
 
 window.addEventListener('resize', () => {
   if (mode === 'gone') return;
@@ -412,11 +435,16 @@ window.addEventListener('message', ({ data }) => {
     scale = data.size;
     roam = data.roam;
     bubbles = data.bubbles;
+    ledge.querySelector('.name').textContent = data.hasTerminal ? data.terminalName || 'terminal' : 'no terminal';
+    document.body.classList.toggle('empty', !data.hasTerminal);
     if (mode !== 'gone') x = clampX(x);
     if (mode === 'walk' && !roam) next(now);
     if (data.hasTerminal && !present) spawn(now);
     else if (!data.hasTerminal && present) {
-      mode = 'gone';
+      mode = 'leave';
+      anim = null;
+      since = now;
+      lift = 0;
       press = null;
       job = null;
     }
@@ -429,7 +457,7 @@ window.addEventListener('message', ({ data }) => {
     else if (data.action === 'greet') {
       if (!bubbles) speech.to = 0;
       play(reaction('greet'), now);
-    } else if (data.action === 'nap') play({ ...SPECIAL.find((a) => a.id === 'sleep'), ms: MINUTE }, now);
+    } else if (data.action === 'nap') play({ ...SPECIALS.find((a) => a.id === 'sleep'), ms: MINUTE }, now);
   }
 });
 

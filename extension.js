@@ -2,7 +2,7 @@ const vscode = require('vscode');
 const crypto = require('node:crypto');
 const { parseCommand, progressReader, stateFor } = require('./lib/cargo.js');
 
-const VIEW = 'ferris.home';
+const VIEW = 'ferris.view';
 const SIZES = { tiny: 1, small: 1.5, medium: 2, large: 3, huge: 4, giant: 5 };
 const MIN = 1;
 const MAX = 5;
@@ -61,9 +61,12 @@ function closed(terminal) {
 // ---------- the view ----------
 
 function state() {
+  const terminals = visibleTerminals();
+  const active = vscode.window.activeTerminal;
   return {
     type: 'state',
-    hasTerminal: visibleTerminals().length > 0,
+    hasTerminal: terminals.length > 0,
+    terminalName: (terminals.includes(active) ? active : terminals[0])?.name,
     size: size(),
     roam: config().get('roam') !== false,
     bubbles: config().get('speechBubbles') === true,
@@ -84,24 +87,29 @@ function html(webview, root) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${webview.cspSource} 'nonce-${nonce}'; style-src ${webview.cspSource} 'unsafe-inline';">
 <link rel="stylesheet" href="${uri('style.css')}">
 </head>
-<body data-vscode-context='${context}'>
+<body class="empty" data-vscode-context='${context}'>
+<div id="hint">Open a terminal and Ferris will drop by.</div>
 <canvas id="ferris" aria-label="Ferris the Rust crab" hidden></canvas>
 <div id="hit" hidden></div>
 <div id="bubble" hidden></div>
+<div id="ledge" title="Focus the terminal">
+  <span class="prompt">&gt;_</span><span class="name"></span><span class="caret"></span><span class="tag">FERRIS</span>
+</div>
 <script type="module" nonce="${nonce}" src="${uri('main.js')}"></script>
 </body>
 </html>`;
 }
 
 /**
- * Moves Ferris on top of the terminal the first time there is one: the panel is right-aligned, so the
- * right-hand sidebar ends exactly at its top edge, and his column is opened. Done once, then yours to change.
+ * Once per installation: open his section under the file explorer, where VS Code would otherwise leave
+ * it folded. Version 1.1 had moved him next to the terminal and right-aligned the panel; undo that.
  */
-async function settle(context) {
-  if (context.workspaceState.get('settled') || !visibleTerminals().length) return;
-  if (!context.globalState.get('aligned')) {
-    await context.globalState.update('aligned', true);
-    await vscode.commands.executeCommand('workbench.action.alignPanelRight');
+async function comeHome(context) {
+  if (context.globalState.get('home-1.2')) return;
+  await context.globalState.update('home-1.2', true);
+  if (context.globalState.get('aligned')) {
+    await context.globalState.update('aligned', undefined);
+    await vscode.commands.executeCommand('workbench.action.alignPanelCenter');
   }
   await vscode.commands.executeCommand(`${VIEW}.focus`, { preserveFocus: true });
 }
@@ -111,7 +119,7 @@ function setSize(value) {
   return config().update('size', next, vscode.ConfigurationTarget.Global);
 }
 
-const toggle = (key, current) => config().update(key, !current, vscode.ConfigurationTarget.Global);
+const set = (key, value) => config().update(key, value, vscode.ConfigurationTarget.Global);
 
 function activate(context) {
   const root = vscode.Uri.joinPath(context.extensionUri, 'media', 'webview');
@@ -120,27 +128,25 @@ function activate(context) {
     resolveWebviewView(resolved) {
       view = resolved;
       resolved.webview.options = { enableScripts: true, localResourceRoots: [root] };
-      resolved.webview.onDidReceiveMessage((message) => message.type === 'ready' && refresh());
+      resolved.webview.onDidReceiveMessage((message) => {
+        if (message.type === 'ready') refresh();
+        if (message.type === 'focusTerminal') vscode.commands.executeCommand('workbench.action.terminal.focus');
+      });
       resolved.onDidDispose(() => (view = undefined));
       resolved.webview.html = html(resolved.webview, root);
-      context.workspaceState.update('settled', true);
     },
   };
-
-  // the view can only be opened while the terminal is on screen, so try again until it worked once
-  const trySettle = () => setTimeout(() => settle(context).then(undefined, () => {}), 800);
 
   const command = (name, run) => vscode.commands.registerCommand(`ferris.${name}`, run);
   const act = (action) => () => post({ type: 'do', action });
 
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider(VIEW, provider),
-    // stands in for Ferris while the terminal is hidden; its welcome text comes from package.json
-    vscode.window.createTreeView('ferris.away', { treeDataProvider: { getChildren: () => [], getTreeItem: (item) => item } }),
-    vscode.window.onDidOpenTerminal(() => { refresh(); trySettle(); }),
+    // a new terminal gets its shell name a moment after it opens, and there is no event for that
+    vscode.window.onDidOpenTerminal(() => { refresh(); setTimeout(refresh, 1500); }),
     vscode.window.onDidCloseTerminal((terminal) => { closed(terminal); refresh(); }),
-    vscode.window.onDidChangeActiveTerminal(() => { refresh(); trySettle(); }),
-    vscode.window.onDidChangeTerminalState(trySettle),
+    vscode.window.onDidChangeActiveTerminal(refresh),
+    vscode.window.onDidChangeTerminalState(refresh),
     vscode.window.onDidStartTerminalShellExecution(started),
     vscode.window.onDidEndTerminalShellExecution(ended),
     vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration('ferris') && refresh()),
@@ -148,13 +154,16 @@ function activate(context) {
     command('trick', act('trick')),
     command('greet', act('greet')),
     command('nap', act('nap')),
-    command('toggleRoam', () => toggle('roam', config().get('roam') !== false)),
-    command('toggleBubbles', () => toggle('speechBubbles', config().get('speechBubbles') === true)),
+    // two commands per switch, so the menu can name what a click will do
+    command('walkingOn', () => set('roam', true)),
+    command('walkingOff', () => set('roam', false)),
+    command('bubblesOn', () => set('speechBubbles', true)),
+    command('bubblesOff', () => set('speechBubbles', false)),
     command('bigger', () => setSize(size() + 0.5)),
     command('smaller', () => setSize(size() - 0.5)),
     ...Object.entries(SIZES).map(([name, value]) => command(`size.${name}`, () => setSize(value)))
   );
-  trySettle();
+  comeHome(context).then(undefined, () => {});
 }
 
 module.exports = { activate, deactivate() {} };
