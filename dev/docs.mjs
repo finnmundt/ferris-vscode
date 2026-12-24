@@ -1,8 +1,9 @@
-// Writes docs/ANIMATIONS.md and its pictures from the animations themselves.
+// Writes docs/ from the animations themselves: ANIMATIONS.md with its pictures, and those in the README.
 //   npm run docs
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { W, H, GROUND } from '../webview/sprite.js';
 import { CATALOG, FILES } from './catalog.mjs';
+import { demos } from './demo.mjs';
 import { COMMANDS, DESCRIPTIONS } from './descriptions.mjs';
 import { sheet, picture } from './png.mjs';
 
@@ -76,18 +77,6 @@ function shot({ category, id, anim }) {
   return page.png();
 }
 
-/** Six of them in two rows, for the README. */
-function banner(ids) {
-  const page = sheet(W * SCALE * 3, H * SCALE * 2, '#2b2b2b');
-  ids.forEach((id, i) => {
-    const { category, anim } = CATALOG.find((entry) => entry.id === id);
-    const [x, y] = [(i % 3) * W * SCALE, Math.floor(i / 3) * H * SCALE];
-    page.rect(x, y + GROUND * SCALE, W * SCALE, 1, '#5a5a5a');
-    page.blit(picture(anim, DESCRIPTIONS[category][id][0]), x, y, SCALE);
-  });
-  return page.png();
-}
-
 function row(entry) {
   const { category, id, anim } = entry;
   const [, text, trigger] = DESCRIPTIONS[category][id];
@@ -129,16 +118,16 @@ ${Object.keys(TITLES).map(section).join('\n\n')}
 `;
   return new Map([
     ['ANIMATIONS.md', markdown],
-    ['ferris.png', banner(['build/crane', 'guitar', 'push', 'ufo', 'test/darts', 'garden'])],
-    ['specials.png', banner(['shark', 'boulder', 'skyscraper', 'greatwave', 'finefire', 'groupphoto'])],
+    ...demos(),
     ...CATALOG.map((entry) => [nameOf(entry.id), shot(entry)]),
   ]);
 }
 
 if (process.argv[1] === import.meta.filename) {
   const docs = new URL('../docs/', import.meta.url);
-  const pictures = new URL('animations/', docs);
-  rmSync(pictures, { recursive: true, force: true });
-  mkdirSync(pictures, { recursive: true });
+  for (const folder of ['animations/', 'clips/']) {
+    rmSync(new URL(folder, docs), { recursive: true, force: true });
+    mkdirSync(new URL(folder, docs), { recursive: true });
+  }
   for (const [name, content] of overview()) writeFileSync(new URL(name, docs), content);
 }

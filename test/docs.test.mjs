@@ -1,4 +1,4 @@
-// The overview in docs/ shows every animation as it is now.
+// The overview in docs/ and the pictures in the README show the animations as they are now.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -31,6 +31,7 @@ test('docs/ is up to date (if not: npm run docs)', () => {
   for (const [name, content] of made) {
     const file = readFileSync(new URL(name, docs));
     if (name.endsWith('.md')) assert.equal(file.toString(), content);
+    else if (name.endsWith('.gif')) assert.ok(file.equals(content), name);
     else assert.ok(pixels(file).equals(pixels(content)), name);
   }
 });

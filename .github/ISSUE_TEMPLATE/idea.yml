@@ -1,0 +1,16 @@
+name: Idea
+description: An animation, a reaction or a setting that is missing
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should Ferris do?
+      description: For an animation, describe what can be seen. He has a picture of 64 by 52 pixels.
+    validations:
+      required: true
+  - type: input
+    id: trigger
+    attributes:
+      label: When?
+      placeholder: When I run cargo tree, or just now and then

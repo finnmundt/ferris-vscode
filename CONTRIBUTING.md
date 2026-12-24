@@ -8,7 +8,7 @@ Plain JavaScript. Nothing is needed at run time; [esbuild](https://esbuild.githu
     npm run package               # bundles into dist/ and writes the .vsix
     node dev/box/serve.mjs        # the real view in nine box sizes, at http://localhost:4800
     node dev/render.mjs out.png build/crane,commit    # frames of animations as a picture
-    npm run docs                  # writes docs/ANIMATIONS.md again
+    npm run docs                  # writes docs/ again: the overview and the pictures in the README
 
 One rule: installing the `.vsix` is the only step a user ever takes. Never patch VS Code or ask for a tool.
 
@@ -39,8 +39,8 @@ One rule: installing the `.vsix` is the only step a user ever takes. Never patch
         jobs/cargo/<command>.js   five scenes per command
         jobs/{git,npm,task}.js    one scene each
         jobs/{hud,results}.js     progress bar, verdicts
-    dev/                          build, test page, renderer, texts for the overview
-    docs/                         the overview of all animations, written by `npm run docs`
+    dev/                          build, test page, renderer, texts for the overview, the clips in the README
+    docs/                         written by `npm run docs`, do not edit
 
 `brain.js` and `body.js` know no browser and no clock, so the tests can run hours of his life in a second.
 
@@ -77,3 +77,11 @@ out of the 17 rows of the progress bar as well. If something sinks into the grou
 leaves the picture, add it with its reason to the list in `test/edges.test.mjs`.
 
 Speech bubbles are off by default, so an animation has to be understood without its text.
+
+## Releasing
+
+1. Run `npm version 1.2.3 --no-git-tag-version` and add a section for that version to `CHANGELOG.md`.
+2. Commit, then push a tag with the same number: `git tag v1.2.3`, `git push origin main v1.2.3`.
+
+The [release workflow](.github/workflows/release.yml) tests and builds the tagged commit and publishes `ferris-pet.vsix`
+with that section of the changelog. The file always has this name, because the download link in the README depends on it.

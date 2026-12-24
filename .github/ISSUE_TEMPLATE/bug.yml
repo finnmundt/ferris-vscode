@@ -1,0 +1,43 @@
+name: Bug
+description: Ferris does something wrong, or nothing at all
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: And what should happen instead? A screenshot or a recording helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I see it myself?
+      placeholder: |
+        1. Open a terminal
+        2. Run cargo build
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Of Ferris (Extensions view) and of VS Code (Help > About, on macOS Code > About).
+      placeholder: Ferris 1.5.0, VS Code 1.107.0
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: If it is about terminal commands, also the shell. If the window is remote, how (SSH, WSL, container).
+      placeholder: macOS 27, zsh
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Errors
+      description: Anything about Ferris under Help > Toggle Developer Tools > Console. Remove what is private.
+      render: text

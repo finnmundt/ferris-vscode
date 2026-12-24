@@ -1,14 +1,46 @@
 # Ferris: Pixel Pet
 
-Ferris the crab in 8-bit, living in a small box under your file explorer. He walks around, naps, plays, and acts out
-what you do: `cargo build` puts him at a crane with a progress bar, a push launches a rocket.
+[![Latest release](https://img.shields.io/github/v/release/finnmundt/ferris-vscode)](https://github.com/finnmundt/ferris-vscode/releases/latest)
+[![Tests](https://github.com/finnmundt/ferris-vscode/actions/workflows/test.yml/badge.svg)](https://github.com/finnmundt/ferris-vscode/actions/workflows/test.yml)
+
+Ferris the crab in 8-bit, living in a small box under your file explorer in VS Code. He walks around, naps, plays, and
+acts out what you do: `cargo build` puts him at a crane with a progress bar, a push launches a rocket.
+
+<img src="docs/demo.gif" width="768" alt="A drawn VS Code window. While cargo build runs in the terminal, Ferris works a crane below a progress bar and then cheers. After git push he launches a rocket.">
 
 He moves in when a terminal is open and leaves when the last one closes. Drag the Ferris section taller to give him
 more room to fly. In a small box he shrinks for the specials that would not fit, and grows back afterwards.
 
-![Ferris working a crane, playing guitar, launching a rocket, meeting a UFO, throwing darts and growing a tree](docs/ferris.png)
+## Installing
+
+You need VS Code 1.93 or later.
+
+1. Download [ferris-pet.vsix](https://github.com/finnmundt/ferris-vscode/releases/latest/download/ferris-pet.vsix).
+2. In the Extensions view, open the **...** menu, choose **Install from VSIX...** and select the file.
+3. Open a terminal and look below your files in the Explorer.
+
+Or on the command line:
+
+```sh
+curl -LO https://github.com/finnmundt/ferris-vscode/releases/latest/download/ferris-pet.vsix
+code --install-extension ferris-pet.vsix
+```
+
+An extension installed from a file does not update itself. To hear about new versions, choose **Watch > Custom >
+Releases** at the top of this repository, and install the new file over the old one. All versions are under
+[Releases](https://github.com/finnmundt/ferris-vscode/releases), what changed is in the [changelog](CHANGELOG.md).
 
 ## What he does
+
+| <img src="docs/clips/test-darts.gif" width="192" alt="Ferris throws darts at a target"> | <img src="docs/clips/clean-vacuum.gif" width="192" alt="Ferris vacuums the floor"> | <img src="docs/clips/fmt-ironing.gif" width="192" alt="Ferris irons"> |
+| :-: | :-: | :-: |
+| `cargo test` | `cargo clean` | `cargo fmt` |
+| <img src="docs/clips/commit.gif" width="192" alt="Ferris plants a green flag"> | <img src="docs/clips/conflict.gif" width="192" alt="Ferris sits in tangled yarn"> | <img src="docs/clips/debugStart.gif" width="192" alt="Ferris swings a net at a bug"> |
+| A commit | A merge conflict | Starting the debugger |
+| <img src="docs/clips/boulder.gif" width="192" alt="A small Ferris runs from a rolling boulder"> | <img src="docs/clips/greatwave.gif" width="192" alt="Ferris in a boat below a great wave"> | <img src="docs/clips/groupphoto.gif" width="192" alt="A gopher, a penguin, an elephant, a snake and Ferris pose for a picture"> |
+| Running from a boulder | Riding a great wave | A picture with friends |
+
+[All 425 animations, each with a picture](docs/ANIMATIONS.md)
 
 - **30 calm idles** and a slow stroll now and then.
 - **220 specials**, one every 1 to 5 minutes: a drum solo, a snowman, an abduction by UFO. Many nod to horror, science
@@ -21,11 +53,7 @@ more room to fly. In a small box he shrinks for the specials that would not fit,
   Terminal commands need VS Code's
   [shell integration](https://code.visualstudio.com/docs/terminal/shell-integration), which works by itself in bash,
   fish, zsh and PowerShell, but not in the Windows Command Prompt.
-- **31 reactions** to what happens in VS Code.
-
-![A shark below Ferris, a rolling boulder, Ferris on a skyscraper, in a great wave, in a burning server room and in a group picture](docs/specials.png)
-
-[Pictures of every animation](docs/ANIMATIONS.md)
+- **31 reactions** to what happens in VS Code:
 
 | When you... | He... |
 | --- | --- |
@@ -52,6 +80,8 @@ small ones like the nod. In remote windows (SSH, WSL, containers), the Git react
 in the terminal.
 
 ## Playing with him
+
+<img src="docs/play.gif" width="768" alt="Ferris drops into his box, gets hearts for a click, is picked up, shaken and thrown, bounces off the walls and lands dizzy.">
 
 | Do this | He does this |
 | --- | --- |
@@ -92,15 +122,11 @@ succeeded, that he has introduced himself, where he stood, and when his next spe
 He never runs anything from your project, so he also lives in Restricted Mode. What VS Code turns off there, such as
 Git, sets off no reactions.
 
-## Installing
-
-Search for **Ferris: Pixel Pet** in the Extensions view, that is all. To build him yourself instead, run `npm ci` and
-`npm run package`, then choose *Install from VSIX...* in the menu of the Extensions view.
-
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains the layout and how to add an animation.
-Report security problems as described in [SECURITY.md](SECURITY.md).
+Bug reports and ideas for animations are welcome as [issues](https://github.com/finnmundt/ferris-vscode/issues/new/choose).
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to build the extension, how the code is laid out and how to add an
+animation. Report security problems as described in [SECURITY.md](SECURITY.md).
 
 ## Credits
 
