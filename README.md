@@ -6,6 +6,8 @@ what you do: `cargo build` puts him at a crane with a progress bar, a push launc
 He moves in when a terminal is open and leaves when the last one closes. Drag the Ferris section taller to give him
 more room to fly.
 
+![Ferris working a crane, playing guitar, launching a rocket, meeting a UFO, throwing darts and growing a tree](docs/ferris.png)
+
 ## What he does
 
 - **30 calm idles** and a slow stroll now and then.
@@ -13,7 +15,9 @@ more room to fly.
 - **100 scenes for Rust commands.** `cargo build`, `run`, `test`, `check`, `clippy`, `clean`, `new`, `init`, `add`,
   `remove`, `update`, `doc`, `fmt`, `publish`, `install`, `bench`, `fix`, `search`, plus `rustc` and `rustup`, have five
   each. `git`, `npm` (also `npx`, `pnpm`, `yarn`) and VS Code tasks have one each. All end in a cheer, a rain cloud or
-  a stop sign. Terminal commands need VS Code's shell integration, which is on by default.
+  a stop sign. Terminal commands need VS Code's
+  [shell integration](https://code.visualstudio.com/docs/terminal/shell-integration), which works by itself in bash,
+  fish, zsh and PowerShell, but not in the Windows Command Prompt.
 - **31 reactions** to what happens in VS Code.
 
 [Pictures of every animation](docs/ANIMATIONS.md)
@@ -24,7 +28,7 @@ more room to fly.
 | commit / push / pull | plants a flag / launches a rocket / hauls on a rope |
 | hit a merge conflict / solve it / switch branches | untangles yarn / joins two halves / changes hats |
 | set a breakpoint / stop at one | tries the red dot on / holds up a stop sign |
-| start / stop debugging | goes looking for the bug / puts it in a jar |
+| start / stop debugging | hunts the bug with a net / shuts it in a jar |
 | save with the keyboard or menu | gives a small nod |
 | type `unsafe`, `.unwrap()` or `todo!()` in Rust | holds up a warning |
 | insert 30 or more lines at once | gets buried in paper |
@@ -36,9 +40,10 @@ more room to fly.
 | install or remove an extension | tests a propeller cap |
 | are away for 5 minutes / come back | dozes off / wakes and waves |
 | work for an hour without a break | suggests a stretch |
-| finish your 100th successful `cargo build` | gets a trophy |
+| finish a hundred successful `cargo build`s | gets a trophy |
 
-He is only on screen while the Explorer is. Reactions from the last two minutes play when you switch back.
+He is only on screen while the Explorer is. Reactions from the last two minutes play when you switch back. In remote
+windows (SSH, WSL, containers), the Git reactions only follow a commit or push typed in the terminal.
 
 ## Playing with him
 
@@ -66,15 +71,18 @@ If your system asks for reduced motion, he stays in one place and changes his pi
 
 Ferris makes no network requests and has no telemetry. To react to you he looks at:
 
-- the commands you run in the terminal, to pick a scene. From `cargo` and `npm` he also reads the output, for the
-  progress bar and the test results, and stops reading when `cargo run` or an npm script starts your program.
+- the commands you run in the terminal, to pick a scene. From `cargo` he also reads the output, for the progress bar
+  and the test results. When `cargo run` says that it is running your program, he stops reading. From `npm`, `npx`,
+  `pnpm` and `yarn` he reads the output for up to 30 seconds, or longer if cargo is building in there.
 - text as you type or paste it, for the risky Rust words and big pastes above, and the names of files you open.
-- the state of Git, the debugger, the Problems panel, the colour theme and the list of extensions.
+- the state of Git, the Problems panel, the colour theme and the list of extensions.
+- the messages of the debugger, only to see whether it has stopped at a breakpoint.
 
 None of that is stored. What he keeps, in VS Code's own storage on your machine: how many of your `cargo build`s
 succeeded, that he has introduced himself, where he stood, and when his next special is due.
 
-He never runs anything from your project, so he also works in Restricted Mode.
+He never runs anything from your project, so he also lives in Restricted Mode. What VS Code turns off there, such as
+Git, sets off no reactions.
 
 ## Contributing
 
@@ -83,9 +91,10 @@ Report security problems as described in [SECURITY.md](SECURITY.md).
 
 ## Credits
 
-Ferris is the unofficial mascot of Rust, created by [Karen Rustad Tölva](https://rustacean.net), who waived all
-rights to the character ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The pixel art and animations
-here were drawn for this extension, which is under the [MIT License](LICENSE).
+Ferris is the unofficial mascot of Rust, created by [Karen Rustad Tölva](https://rustacean.net), who has
+waived all copyright and related rights to Ferris the Rustacean
+([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The pixel art and animations here were drawn for this
+extension, which is under the [MIT License](LICENSE).
 
 This is a fan project. It is not affiliated with or endorsed by the Rust Project or the Rust Foundation. Rust and
 Cargo are trademarks of the Rust Foundation.

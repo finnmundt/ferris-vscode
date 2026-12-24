@@ -142,6 +142,20 @@ test('only output that may contain cargo progress is read', async () => {
   assert.deepEqual(await Promise.all(['cargo build', 'npm run tauri dev', 'git status', 'rustup update', 'git push'].map(read)), [true, true, false, false, false]);
 });
 
+test('a server started with npm is not read for long, a cargo build in there is', async () => {
+  const { run, news } = start();
+  const server = run('npm run dev');
+  const build = run('npm run tauri build');
+  await settle();
+  await build.print('    Building [=>   ] 1/40: a\r');
+  mock.timers.tick(31000);
+  news();
+  await server.print('    Building [=>   ] 1/40: a\r');
+  assert.deepEqual(news(), []);
+  await build.print('    Building [==>  ] 20/40: b\r');
+  assert.deepEqual(news().map(({ job }) => job.done), [20]);
+});
+
 test('a closed terminal takes its commands with it', async () => {
   const { run, news, vscode, terminal } = start();
   const execution = run('cargo build');

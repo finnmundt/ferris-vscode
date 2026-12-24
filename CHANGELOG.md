@@ -11,4 +11,4 @@ The first public version. New since the private ones before it:
 - He sleeps until his picture changes, so he costs almost nothing while he stands still and nothing while hidden.
 - He calms down while VS Code is in the background and when your system asks for reduced motion.
 - Many scenes were redrawn. Nothing is cut off at the edges any more, not even the progress bar.
-- He stops reading a command's output as soon as your own program has started.
+- He stops reading the output of `cargo run` when it starts your program.

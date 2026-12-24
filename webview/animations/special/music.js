@@ -5,7 +5,8 @@ import { frame, wave, front, happy, aside, grip, claws, floaters } from '../kit.
 import { NOTE } from '../props.js';
 
 const GUITAR = ['...........WW', '..........WWW', '.........W...', '........W....', '.BBB...W.....', 'BBBBB.W.B....', 'BBWWBWBBB....', 'BBWWWBBB.....', 'BBBBBBB......', '.BBBBB.......'];
-const EASEL = ['CCCCCCCCCCC', 'CWWWWWWWWWC', 'CWWWWWWWWWC', 'CWWWWWWWWWC', 'CWWWWWWWWWC', 'CCCCCCCCCCC', '.C.......C.', 'C.........C'];
+// himself by the sea, stroke by stroke: x, y, width, height, colour
+const PAINTING = [[0, 8, 14, 3, 'B'], [1, 1, 3, 3, 'Y'], [5, 5, 5, 3, 'O'], [4, 3, 1, 3, 'O'], [10, 3, 1, 3, 'O'], [6, 6, 1, 1, 'E'], [8, 6, 1, 1, 'E']];
 
 export default [
   { id: 'headphones', label: 'Listening to music', ms: 5200, run(p, t) {
@@ -49,10 +50,9 @@ export default [
     if (done) { happy(p); claws(p, -7); }
     else { grip(p, wave(t, 700, 3) - 1); p.mouth = 'tongue'; }
     front(p, (b) => {
-      const x = 48;
-      art(b, EASEL, x, GROUND - 17);
-      const strokes = [[4, 9, 'B'], [4, 7, 'B'], [4, 5, 'B'], [2, 3, 'Y'], [6, 5, 'O'], [7, 4, 'O'], [8, 5, 'O'], [7, 6, 'O']];
-      strokes.slice(0, Math.floor(t / 600)).forEach(([sx, sy, c]) => rect(b, x + sx - 2, GROUND - 17 + sy - 2, 2, 2, c));
+      line(b, 49, 34, 47, GROUND - 1, 'C'); line(b, 60, 34, 62, GROUND - 1, 'C'); // easel
+      rect(b, 47, 21, 16, 13, 'C'); rect(b, 48, 22, 14, 11, 'W');
+      PAINTING.slice(0, Math.floor(t / 700)).forEach(([x, y, w, h, color]) => rect(b, 48 + x, 22 + y, w, h, color));
     });
   } },
 ];

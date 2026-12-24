@@ -1,13 +1,14 @@
 # Contributing
 
 Plain JavaScript. Nothing is needed at run time; [esbuild](https://esbuild.github.io) and
-[vsce](https://github.com/microsoft/vscode-vsce) are only used to build the package.
+[vsce](https://github.com/microsoft/vscode-vsce) are only used to build the package. You need Node.js 22 or later.
 
     npm ci
     npm test
     npm run package               # bundles into dist/ and writes the .vsix
     node dev/box/serve.mjs        # the real view in nine box sizes, at http://localhost:4800
     node dev/render.mjs out.png build/crane,commit    # frames of animations as a picture
+    npm run docs                  # writes docs/ANIMATIONS.md again
 
 One rule: installing the `.vsix` is the only step a user ever takes. Never patch VS Code or ask for a tool.
 
@@ -37,13 +38,15 @@ One rule: installing the `.vsix` is the only step a user ever takes. Never patch
         jobs/cargo/<command>.js   five scenes per command
         jobs/{git,npm,task}.js    one scene each
         jobs/{hud,results}.js     progress bar, verdicts
-    dev/                          build, test page, renderer
+    dev/                          build, test page, renderer, texts for the overview
+    docs/                         the overview of all animations, written by `npm run docs`
 
 `brain.js` and `body.js` know no browser and no clock, so the tests can run hours of his life in a second.
 
 ## Recipes
 
-Each needs only the files named.
+Each needs only the files named, plus a line for the overview in `dev/descriptions.mjs`: the moment that shows the
+animation best, and what happens. Then run `npm run docs`. The tests tell you if you forget.
 
 **New random special:** add `{ id, label, ms, say?, path?, run(p, t) }` to a file in `animations/special/`. 3 to 8
 seconds, most of them no longer than 6.
