@@ -14,7 +14,7 @@
 
 ## 1.4.0
 
-- 15 idles, 24 answers to a click and 10 reactions: pulling, solving a merge conflict, setting a
+- 15 new idles, 24 new answers to a click and 10 new reactions: pulling, solving a merge conflict, setting a
   breakpoint, starting and stopping the debugger, redoing, using several cursors, opening a `.env` file, switching to
   a dark theme and changing extensions.
 - Shake Ferris and he gets dizzy. Throw him and he bounces off the walls.
