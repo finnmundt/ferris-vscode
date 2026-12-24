@@ -1,0 +1,72 @@
+// Scenes while `rustc` runs.
+
+import { art, rect, set, line, text, GROUND } from '../../../sprite.js';
+import { front, frame, wave, part, happy, grip, busy, disc, dots } from '../../kit.js';
+import { GOLD } from '../../props.js';
+
+const ANVIL = ['NNNNNNNNN.', '.NNNNNNN..', '...DDD....', '...DDD....', '.DDDDDDD..'];
+
+export default [
+  function anvil(p, t) {
+      const hit = frame(t, 320);
+      p.dx = -6; grip(p, hit ? 4 : -7); p.lookX = 1; p.mouth = 'grin';
+      front(p, (b, f) => {
+        art(b, ANVIL, f.cx + 17, GROUND - 5);
+        rect(b, f.cx + 17, f.top + (hit ? 7 : -5), 6, 3, 'N');
+        if (hit) for (const [dx, dy] of [[14, 6], [26, 6], [24, 3], [16, 3]]) set(b, f.cx + dx, f.top + dy, 'Y');
+      });
+    },
+  function furnace(p, t) {
+      p.dx = -10; p.lookX = 1;
+      const u = part(t, 2800);
+      grip(p, u < 0.3 ? -3 : 1);
+      if (u > 0.7) happy(p);
+      front(p, (b, f) => {
+        rect(b, 46, 28, 17, 20, 'N'); rect(b, 57, 19, 4, 9, 'D');
+        rect(b, 49, 35, 11, 9, 'E');
+        dots(b, 30, ['Y', 'O', 'R'], (i) => [50 + ((i * 7) % 9), 43 - ((i * 5 + t / 60) % 7)]);
+        for (let i = 0; i < 3; i++) disc(b, 59 + wave(t + i * 300, 900, 2), 17 - ((t / 110 + i * 5) % 9), 1, 'N');
+        if (u < 0.3) rect(b, f.cx + 14 + u * 36, f.top - 2 + u * 12, 4, 3, 'C');
+        if (u > 0.7) art(b, GOLD, 51, 19 + frame(t, 200));
+      });
+    },
+  function cauldron(p, t) {
+      p.dx = -10; p.lookX = 1;
+      const stir = wave(t, 800, 5);
+      grip(p, -1); p.eyes = t % 2400 > 1900 ? 'closed' : 'happy'; p.mouth = 'tongue';
+      front(p, (b, f) => {
+        rect(b, 45, GROUND - 12, 18, 10, 'D'); rect(b, 44, GROUND - 13, 20, 2, 'N');
+        rect(b, 47, GROUND - 2, 14, 2, frame(t, 150) ? 'O' : 'Y');
+        line(b, f.cx + 15, f.top + 3, 54 + stir, GROUND - 13, 'C');
+        for (let i = 0; i < 6; i++) disc(b, 47 + i * 3, GROUND - 15 - ((t / 90 + i * 4) % 14), i % 2, 'G');
+        rect(b, 46, GROUND - 14, 16, 1, 'G');
+      });
+    },
+  function pottery(p, t) {
+      busy(p, t, 160); p.clawL.hidden = true; p.clawR.x = -1; p.lookX = 1; p.dx = -10; p.mouth = 'tongue';
+      front(p, (b) => {
+        rect(b, 47, GROUND - 5, 16, 2, 'N'); rect(b, 53, GROUND - 3, 4, 3, 'D');
+        const tall = 5 + Math.floor(part(t, 3200) * 11);
+        for (let y = 0; y < tall; y++) {
+          const half = 3 + Math.round(Math.sin((y / tall) * Math.PI * 1.6) * 3);
+          rect(b, 55 - half, GROUND - 6 - y, half * 2, 1, 'C');
+          set(b, 55 - half + ((y + Math.floor(t / 80)) % (half * 2)), GROUND - 6 - y, 'T');
+        }
+      });
+    },
+  function bitpress(p, t) {
+      p.dx = -10; p.lookX = 1;
+      const u = part(t, 1000);
+      const down = u > 0.4 && u < 0.65;
+      grip(p, down ? 4 : -5);
+      p.mouth = down ? 'wavy' : 'grin';
+      front(p, (b, f) => {
+        rect(b, 46, 22, 2, 26, 'D'); rect(b, 62, 22, 2, 26, 'D'); rect(b, 46, 22, 18, 2, 'D');
+        const y = down ? 38 : 28;
+        rect(b, 54, 24, 2, y - 24, 'N'); rect(b, 49, y, 12, 4, 'N');
+        rect(b, 49, GROUND - 6, 12, down ? 2 : 4, 'W');
+        line(b, f.cx + 14, f.top + 4, 46, down ? 40 : 30, 'R');
+        if (u > 0.65) { text(b, '10', 48 + (u - 0.65) * 30, 18 + (1 - u) * 20, 'G'); }
+      });
+    },
+];
