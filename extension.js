@@ -17,6 +17,7 @@ function activate(context) {
   const view = createView(context.extensionUri, () => ({
     type: 'state',
     hasTerminal: vscode.window.terminals.some((t) => !t.creationOptions.hideFromUser),
+    focused: vscode.window.state.focused,
     ...settings(),
     jobs: jobs.running(),
     resting: triggers.resting(),
@@ -29,6 +30,7 @@ function activate(context) {
     ...jobs.disposables,
     ...triggers.disposables,
     ...registerCommands(view),
+    vscode.window.onDidChangeWindowState(({ focused }) => view.post({ type: 'focus', focused })),
     vscode.window.onDidOpenTerminal(view.refresh),
     vscode.window.onDidCloseTerminal(view.refresh),
     vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration('ferris') && view.refresh()),

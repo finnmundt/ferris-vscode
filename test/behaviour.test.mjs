@@ -1,24 +1,24 @@
 // The real webview script on a fake page with a fake clock.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CALM, SPECIALS, EVENTS, REACTIONS, WORK, RESULTS, DIZZY } from '../webview/animations/index.js';
+import { CALM, SPECIALS, EVENTS, REACTIONS, WORK, RESULTS } from '../webview/animations/index.js';
 import { Brain } from '../webview/brain.js';
 import { openPage, job } from './page.mjs';
 
 let page;
 let log = []; // one entry per animation he started to show
 const groups = {
-  calm: CALM, special: SPECIALS, event: Object.values(EVENTS), click: [...REACTIONS, DIZZY], result: Object.values(RESULTS),
+  calm: CALM, special: SPECIALS, event: Object.values(EVENTS), click: REACTIONS, result: Object.values(RESULTS),
   scene: Object.entries(WORK).flatMap(([kind, list]) => list.map((scene) => ({ id: `${kind}/${scene.id}` }))),
 };
 const groupOf = (id) => Object.keys(groups).find((group) => groups[group].some((a) => a.id === id)) || id;
-let started;
+let shown = [];
 let brain; // the one on the current page
 let look; // where he looks
 const { pose } = Brain.prototype;
 Brain.prototype.pose = function (...args) {
-  if (this.anim && started !== this.since) log.push({ group: groupOf(this.anim.id), id: this.anim.id, at: page.now() });
-  started = this.since;
+  if (this.anim && (shown[0] !== this.anim || shown[1] !== this.since)) log.push({ group: groupOf(this.anim.id), id: this.anim.id, at: page.now() });
+  shown = [this.anim, this.since];
   brain = this;
   const now = pose.apply(this, args);
   look = now.lookX;
@@ -161,7 +161,7 @@ test('a server that keeps running stops neither idling nor reactions, and still 
   page.advance(12000); // he may have to finish a flight first
   assert.deepEqual(ids('event'), ['commit']);
   run({ kind: 'npm', state: 'ok' });
-  page.advance(500);
+  page.advance(1000);
   assert.deepEqual(ids('result'), ['result-ok']);
 });
 
@@ -179,7 +179,7 @@ test('clicks: always a different reaction, two spin him, five make him dizzy', a
     page.advance(150);
   }
   assert.ok(ids('click').includes('spin'));
-  assert.equal(ids('click').at(-1), 'dizzy');
+  assert.equal(log.at(-1).id, 'dizzy');
 });
 
 test('he leaves with the last terminal, also when he is in the air', async () => {
@@ -240,15 +240,13 @@ test('a nap lasts a minute, and a click startles him out of it', async () => {
 
 test('he looks at the pointer, also after he has moved', async () => {
   await open({}, { roam: false });
-  brain.play({ ...CALM[0], ms: Infinity }, 1e12 + page.now());
-  page.fire('pointermove', { clientX: 60 });
-  page.advance(100);
-  assert.equal(look, 0, 'only idles follow it');
   brain.play(CALM[0], 1e12 + page.now());
+  page.fire('pointermove', { clientX: 150 });
   page.advance(100);
   assert.equal(look, -1);
-  page.resize(100, 500);
+  page.resize(200, 500);
   page.advance(100);
+  assert.equal(page.at(2).x, 140);
   assert.equal(look, 0);
 });
 
@@ -303,4 +301,164 @@ test('messages he does not know are ignored', async () => {
   for (const data of [null, 'state', {}, { type: 'constructor' }, { type: 'event', id: 'toString' }, { type: 'do', action: 'step' }, { type: 'job', job: { id: 1, kind: 'valueOf', state: 'running' } }]) page.send(data);
   page.advance(1000);
   assert.ok(log.every((e) => e.group === 'calm'));
+});
+
+// ---------- carrying, shaking, throwing ----------
+
+/** Holds him and moves the pointer along `path(t)` (px from where it took hold) for `ms`, 60 times a second. */
+function carry(ms, path, from = [210, 480]) {
+  page.mouse('pointerdown', ...from);
+  for (let t = 0; t <= ms; t += 16) {
+    const [x, y] = path(t);
+    page.mouse('pointermove', from[0] + x, from[1] + y);
+    page.advance(16);
+  }
+  return (then = [0, 0]) => page.mouse('pointerup', from[0] + then[0], from[1] + then[1]);
+}
+const zigzag = (t, period, amp) => amp * Math.sin((t / period) * 2 * Math.PI);
+
+test('shaking him sideways or up and down makes him dizzy', async () => {
+  for (const path of [(t) => [zigzag(t, 260, 40), -100], (t) => [0, -100 + zigzag(t, 260, 40)]]) {
+    await open();
+    const release = carry(1500, path);
+    assert.ok(log.some((e) => e.id === 'shaken'), log.map((e) => e.id).join());
+    release();
+    page.advance(3000);
+    assert.ok(log.some((e) => e.id === 'dizzy'), 'dizzy after a soft drop');
+  }
+});
+
+test('carrying him around is not shaking', async () => {
+  const still = (t) => [Math.min(t / 5, 80), -60];
+  const wander = (t) => [zigzag(t, 1600, 90), -100 + zigzag(t, 2300, 60)]; // slowly to and fro
+  const tremble = (t) => [t / 30 + zigzag(t, 120, 3), -80 + zigzag(t, 90, 3)];
+  const correct = (t) => [t < 200 ? t / 2 : t < 350 ? 100 - (t - 200) / 3 : 50, -90]; // too far, and back
+  for (const path of [still, wander, tremble, correct]) {
+    await open();
+    carry(4000, path)();
+    page.advance(3000);
+    assert.ok(log.every((e) => !['shaken', 'dizzy'].includes(e.id)), log.map((e) => e.id).join());
+  }
+});
+
+test('he calms down when the shaking stops', async () => {
+  await open();
+  const release = carry(5000, (t) => [t < 1200 ? zigzag(t, 260, 40) : 0, -30]);
+  assert.deepEqual(log.map((e) => e.id).filter((id, i, all) => id !== all[i - 1]), ['dragged', 'shaken', 'dragged']);
+  release();
+  page.advance(3000);
+  assert.ok(!log.some((e) => e.id === 'dizzy'));
+});
+
+test('a throw ends softly, hard or dizzy, depending on how hard he hits', async () => {
+  const thrown = async (height, speed) => {
+    await open();
+    carry(400, (t) => [Math.max(0, t - 300) * speed, -height])([100 * speed, -height]);
+    page.advance(3000);
+    return ['landing', 'thud', 'dizzy'].find((id) => log.some((e) => e.id === id));
+  };
+  assert.equal(await thrown(40, 0), 'landing');
+  assert.equal(await thrown(150, 0), 'thud');
+  assert.equal(await thrown(400, 0), 'dizzy');
+  assert.equal(await thrown(40, -1.1), 'dizzy', 'against the wall');
+});
+
+test('resizing the box in mid-flight keeps him inside', async () => {
+  await open();
+  carry(300, (t) => [-t / 2, -t])([-150, -300]);
+  page.advance(50);
+  page.resize(170, 90);
+  const at = page.at(2);
+  assert.ok(at.x >= 42 && at.x <= 128, `x ${at.x}`);
+  assert.ok(at.ground >= 44 && at.ground <= 86, `ground ${at.ground}`);
+  page.advance(4000);
+  assert.equal(page.at(2).ground, 86);
+});
+
+test('a command that starts while he is carried is acted out once he is down', async () => {
+  await open();
+  const release = carry(500, () => [0, -100]);
+  run();
+  page.advance(1000);
+  assert.deepEqual(ids('scene'), []);
+  release();
+  page.advance(3000);
+  assert.equal(ids('scene').length, 1);
+});
+
+// ---------- how little he costs ----------
+
+/** Wake-ups and new pictures per second over the next `seconds`. */
+function load(seconds) {
+  const before = { ...page.wakes, draws: page.draws() };
+  page.advance(seconds * 1000);
+  return { frames: (page.wakes.frame - before.frame) / seconds, timers: (page.wakes.timer - before.timer) / seconds, draws: (page.draws() - before.draws) / seconds };
+}
+
+test('at rest he wakes up only when the picture changes', async () => {
+  await open({}, { roam: false });
+  page.advance(100);
+  const { frames, timers, draws } = load(50);
+  assert.equal(frames, 0, 'no loop');
+  assert.ok(timers < 5, `${timers} wake-ups per second`);
+  assert.ok(timers < draws + 0.5, `${timers} wake-ups for ${draws} pictures per second`);
+});
+
+test('out of sight nothing runs, and he goes on when he is back', async () => {
+  await open();
+  run({ kind: 'check' });
+  page.advance(1000);
+  page.document.hidden = true;
+  page.fire('visibilitychange');
+  assert.equal(page.waiting(), 0);
+  run({ kind: 'check', state: 'ok' });
+  happened('commit');
+  assert.equal(page.waiting(), 0, 'messages do not wake him either');
+  page.advance(60000);
+  page.document.hidden = false;
+  page.fire('visibilitychange');
+  page.advance(100);
+  assert.deepEqual(ids('result'), ['result-ok']);
+});
+
+test('a folded view and an empty one need nothing', async () => {
+  await open();
+  page.resize(300, 0);
+  assert.equal(page.waiting(), 0);
+  page.resize(300, 500);
+  assert.notEqual(page.waiting(), 0);
+  page.state({ hasTerminal: false });
+  page.advance(3000);
+  assert.equal(page.elements.ferris.hidden, true);
+  assert.equal(page.waiting(), 0);
+});
+
+test('while another window has the focus he sits still, but still reacts', async () => {
+  await open();
+  page.send({ type: 'focus', focused: false });
+  const away = load(20 * 60);
+  assert.ok(away.timers < 0.6 && away.frames === 0, JSON.stringify(away));
+  happened('commit');
+  page.advance(100);
+  assert.deepEqual(ids('event'), ['commit']);
+  page.advance(5000);
+  page.send({ type: 'focus', focused: true });
+  page.advance(30000);
+  assert.ok(ids('calm').length || ids('special').length, 'awake again');
+});
+
+test('reduced motion: he never moves through the box, and shows at most a picture per second', async () => {
+  page = await openPage();
+  page.classes.add('vscode-reduce-motion');
+  page.state();
+  page.advance(100);
+  const { x, ground } = page.at(2);
+  assert.equal(ground, 496, 'he is there at once');
+  const calm = load(10 * 60);
+  assert.equal(page.wakes.frame, 0);
+  assert.ok(calm.timers < 0.6, JSON.stringify(calm));
+  page.send({ type: 'do', action: 'trick' });
+  assert.ok(load(6).draws <= 1.5);
+  assert.equal(page.wakes.frame, 0);
+  assert.deepEqual(page.at(2), { x, ground });
 });

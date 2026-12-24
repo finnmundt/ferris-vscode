@@ -1,8 +1,14 @@
 // What Ferris does next: idling, reactions to VS Code, commands, clicks. No browser in here, and no
 // clock of its own either: whoever calls says what time it is.
 
-import { W, H, compose, defaultPose } from './sprite.js';
-import { CALM, SPECIALS, EVENTS, REACTIONS, DIZZY, DRAGGED, LANDING, WALK, WORK, working, result } from './animations/index.js';
+import { W, H, GROUND, compose, defaultPose } from './sprite.js';
+import { HALF, TALL } from './body.js';
+import { squash } from './animations/kit.js';
+import { ShakeMeter } from './shake.js';
+import {
+  CALM, STILL, SPECIALS, EVENTS, REACTIONS, WALK, DRAGGED, SHAKEN, FLYING, LANDING, HARD_LANDING, DIZZY,
+  WORK, working, result,
+} from './animations/index.js';
 
 const MINUTE = 60000;
 const SPECIAL_EVERY = [MINUTE, 5 * MINUTE];
@@ -14,6 +20,12 @@ const BRIEF_VERDICT = 2000;
 const SETTLE = 12000; // a server or a program that runs longer than this is left alone until it ends
 const STALE = 20000; // a reaction that had to wait longer than this is dropped
 const LEAVING = 700;
+const SPEAKING = 2600;
+const HARD = 520; // px per second at which hitting something hurts ...
+const DAZING = 860; // ... and at which it leaves him dizzy
+const SQUASHED = 150; // ms after hitting something
+const RECOVERY = 1500; // ms after a shaking during which he lands dizzy
+
 const ENTRANCE = { ...LANDING, say: 'Ferris here!' };
 
 const between = ([a, b]) => a + Math.random() * (b - a);
@@ -58,19 +70,37 @@ function reach(anim) {
   return reaches.get(anim);
 }
 
+/** Pressed against what he hit, the harder the flatter. */
+function crash(pose, { side, speed }) {
+  const by = Math.min(0.5, speed / 1800);
+  if (by < 0.1) return;
+  pose.turn = 0;
+  pose.eyes = 'closed';
+  if (side === 'floor') squash(pose, by);
+  else if (side === 'ceiling') pose.squash = { wide: 1 + by * 0.7, tall: 1 - by, py: GROUND - TALL };
+  else pose.squash = { wide: 1 - by, tall: 1 + by * 0.5, px: W / 2 + (side === 'left' ? -HALF : HALF) };
+}
+
 export class Brain {
-  mode = 'gone'; // gone | anim | walk | drag | fall | leave
+  mode = 'gone'; // gone | anim | walk | drag | fly | leave
   anim = null;
   since = 0; // when the current animation or mode began
   roam = true;
+  focused = true; // is anyone working in this window?
+  gentle = false; // reduced motion: he stays where he is and shows a picture now and then
   speech = null; // { text, from, to }
   pointer = null; // its x, or null if it is not in the box
   hovered = false;
-  moving = false; // is he on his way through the box?
+  moving = false; // is he on his way through the box? Being carried does not count, the mouse does that
 
   #body;
   #save;
   #from = 0; // where he stood when the animation began
+  #shake = null; // measures the pointer while it holds him
+  #shakenAt = -Infinity; // when he was last
+  #hit = null; // what he bumped into last: { side, speed, at }
+  #dizzy = false; // from being shaken
+  #impact = 0; // the hardest bump of this flight
   #afterwards = null; // what he does once he has landed
   #leaving = false; // he goes as soon as he has landed
   #jobs = new Map(); // commands by id, until their verdict was shown
@@ -99,7 +129,7 @@ export class Brain {
 
   /** On his way down into the box, so his place in it is not saved yet. */
   get arriving() {
-    return this.mode === 'fall' && this.#afterwards === ENTRANCE;
+    return this.mode === 'fly' && this.#afterwards === ENTRANCE;
   }
 
   /** Which side of him the pointer is on: -1, 0, 1, or null if it is elsewhere. */
@@ -116,17 +146,17 @@ export class Brain {
   // ---------- coming and going ----------
 
   arrive(now) {
-    const body = this.#body;
     this.#leaving = false;
-    body.lift = Math.min(body.floor + 20 * body.scale, 180); // from above the box
-    this.#fall(now, 0, 0, ENTRANCE);
+    this.#fly(now, 0, 0, ENTRANCE);
+    this.#body.enter();
   }
 
   leave(now) {
-    if (this.#body.lift > 0) {
+    if (this.#body.still) this.#start('leave', null, now);
+    else {
       this.#leaving = true;
-      this.#fall(now);
-    } else this.#start('leave', null, now);
+      this.#fly(now);
+    }
     this.#jobs.clear();
     this.#acted = null;
     this.#waiting = [];
@@ -144,7 +174,7 @@ export class Brain {
       this.#waiting = [];
       if (now >= this.specialAt) this.specialAt = now + between(SPECIAL_EVERY);
     }
-    const calm = this.mode === 'walk' || (this.mode === 'anim' && CALM.includes(this.anim));
+    const calm = this.mode === 'walk' || (this.mode === 'anim' && this.#idling);
     const free = calm || (this.mode === 'anim' && (SPECIALS.includes(this.anim) || this.anim.stay || this.anim.id === 'sleep'));
     // polite reactions only ever interrupt calm moments, and are skipped otherwise
     if (event.polite ? calm : free && this.#body.lift === 0) this.play(event, now);
@@ -190,12 +220,14 @@ export class Brain {
   /** A command that is over and whose verdict can be shown now. */
   #finished(now) {
     for (const job of this.#jobs.values()) {
-      if (job.state !== 'running' && (job !== this.#acted || now >= this.#verdictAt(job))) return job;
+      if (job.state !== 'running' && now >= this.#verdictAt(job)) return job;
     }
   }
 
+  /** From when on its verdict may be shown: he acts a command out for a moment, even if it is over at once. */
   #verdictAt(job) {
-    return job.startedAt + (job.settled ? 0 : BRIEF.has(job.kind) ? MIN_BRIEF : MIN_SCENE);
+    if (job !== this.#acted || job.settled) return -Infinity;
+    return job.startedAt + (BRIEF.has(job.kind) ? MIN_BRIEF : MIN_SCENE);
   }
 
   #judge(job, now) {
@@ -224,7 +256,7 @@ export class Brain {
   }
 
   poke(now) {
-    if (!this.present || this.mode === 'fall') return;
+    if (!this.present || this.mode === 'fly') return;
     this.#clicks = [...this.#clicks.filter((c) => now - c < 2500), now];
     const previous = this.#clicks.at(-2);
     if (this.#clicks.length >= 5) {
@@ -237,20 +269,25 @@ export class Brain {
 
   grab(now) {
     this.#start('drag', DRAGGED, now);
-    this.#say('put me down!', now + 300, 1400);
+    this.#shake = new ShakeMeter();
+  }
+
+  /** The pointer moved while holding him. */
+  carry(x, y, now) {
+    this.#shake.add(x, y, now);
   }
 
   letGo(now, vx, vy) {
-    this.#fall(now, vx, vy);
+    this.#fly(now, vx, vy);
+    this.#dizzy = now - this.#shakenAt < RECOVERY;
   }
 
   // ---------- one thing after the other ----------
 
   play(anim, now) {
-    if (this.#body.lift > 0) return this.#fall(now, 0, 0, anim);
+    if (this.#body.lift > 0) return this.#fly(now, 0, 0, anim);
     this.#start('anim', anim, now);
     this.#from = this.#body.x;
-    if (anim.say) this.#say(anim.say, now + (anim.sayAt || 0));
   }
 
   #start(mode, anim, now) {
@@ -258,32 +295,47 @@ export class Brain {
     this.anim = anim;
     this.since = now;
     this.speech = null;
+    if (anim?.say) this.#say(anim.say, now + (anim.sayAt || 0));
   }
 
-  #say(text, from, ms = 2600) {
-    this.speech = { text, from, to: from + ms };
+  #say(text, from) {
+    this.speech = { text, from, to: from + SPEAKING };
   }
 
-  #fall(now, vx = 0, vy = 0, afterwards = null) {
-    this.#start('fall', DRAGGED, now);
-    this.#body.drop(vx, vy);
+  #fly(now, vx = 0, vy = 0, afterwards = null) {
+    this.#start('fly', FLYING, now);
+    this.#body.throw(vx, vy);
     this.#afterwards = afterwards;
+    this.#impact = 0;
+    this.#hit = null;
+    this.#dizzy = false;
+  }
+
+  #flown(now, dt) {
+    const body = this.#body;
+    if (this.gentle) body.land();
+    for (const hit of body.fly(dt)) {
+      this.#hit = { ...hit, at: now };
+      this.#impact = Math.max(this.#impact, hit.speed);
+      // with something to do he does not bounce around first
+      if (this.#afterwards && hit.side === 'floor') body.land();
+    }
+    if (body.still) this.#land(now);
   }
 
   #land(now) {
-    const body = this.#body;
-    const hard = body.peak > Math.max(220, 90 * body.scale) && Math.abs(body.vy) > 520;
-    body.lift = 0;
     this.#save();
     if (this.#leaving) {
       this.#leaving = false;
-      this.#start('leave', null, now);
-    } else this.play(this.#afterwards || (hard ? DIZZY : LANDING), now);
+      return this.#start('leave', null, now);
+    }
+    const landing = this.#dizzy || this.#impact > DAZING ? DIZZY : this.#impact > HARD ? HARD_LANDING : LANDING;
+    this.play(this.#afterwards || landing, now);
   }
 
   /** Decides what comes next, once an animation or a walk is over. */
   #next(now) {
-    this.#body.lift = 0;
+    this.#body.land();
     this.#save();
     const over = this.#finished(now);
     if (over) return this.#judge(over, now);
@@ -292,6 +344,8 @@ export class Brain {
     this.#waiting = this.#waiting.filter((w) => now - w.at < STALE);
     if (this.#waiting.length) return this.play(this.#waiting.shift().event, now);
     if (this.#resting) return this.play(this.#resting, now);
+    // nobody is looking, or nobody wants to see him move
+    if (!this.focused || this.gentle) return this.play(STILL, now);
     if (now >= this.specialAt) {
       this.specialAt = now + between(SPECIAL_EVERY);
       this.#save();
@@ -304,37 +358,72 @@ export class Brain {
     this.play(this.#nextCalm(), now);
   }
 
+  /** The window got or lost the focus. */
+  attend(focused, now) {
+    if (focused === this.focused) return;
+    this.focused = focused;
+    if (this.mode === 'walk' || (this.mode === 'anim' && this.#idling)) this.#next(now);
+  }
+
+  /** Nothing going on that an interruption would spoil. */
+  get #idling() {
+    return this.anim === STILL || CALM.includes(this.anim);
+  }
+
   /** Lets time pass: `dt` seconds of movement, and whatever decision is due. */
   step(now, dt) {
     if (this.mode === 'walk') {
       if (this.#body.walk(dt) || !this.roam || this.#finished(now)) this.#next(now);
-    } else if (this.mode === 'fall') {
-      if (this.#body.fall(dt)) this.#land(now);
-    } else if (this.mode === 'leave') {
-      if (now - this.since > LEAVING) this.mode = 'gone';
-    } else if (this.mode === 'anim') {
-      const over = this.anim !== this.#verdict && this.#finished(now);
-      if (over) this.#judge(over, now);
-      else if (now >= this.since + this.anim.ms) this.#next(now);
-      else if (this.#canSettle(now)) {
-        this.#acted.settled = true;
-        this.#next(now);
-      }
-    }
-    this.moving = this.mode === 'anim' ? this.#travel(now, dt) : ['walk', 'fall', 'drag'].includes(this.mode);
+    } else if (this.mode === 'fly') this.#flown(now, dt);
+    else if (this.mode === 'drag') this.#held(now);
+    else if (now >= this.due()) this.#decide(now);
+    this.moving = this.mode === 'anim' ? this.#travel(now, dt) : this.mode === 'walk' || this.mode === 'fly';
   }
 
-  #canSettle(now) {
+  /** When the next decision has to be made, if nothing happens before. */
+  due() {
+    if (this.mode === 'leave') return this.since + LEAVING;
+    if (this.mode !== 'anim') return Infinity;
+    return Math.min(this.since + this.anim.ms, this.#settleDue(), this.#verdictDue());
+  }
+
+  /** When he has seen enough of a command that may run for hours. */
+  #settleDue() {
     const job = this.#acted;
-    if (job?.state !== 'running' || this.anim !== job.shown) return false;
-    return now >= Math.max(this.since, BRIEF.has(job.kind) ? 0 : job.runsSince ?? Infinity) + SETTLE;
+    if (job?.state !== 'running' || this.anim !== job.shown) return Infinity;
+    return Math.max(this.since, BRIEF.has(job.kind) ? 0 : job.runsSince ?? Infinity) + SETTLE;
+  }
+
+  /** When the first verdict is due. */
+  #verdictDue() {
+    if (this.anim === this.#verdict) return Infinity;
+    return Math.min(...[...this.#jobs.values()].filter((job) => job.state !== 'running').map((job) => this.#verdictAt(job)));
+  }
+
+  #decide(now) {
+    if (this.mode === 'leave') {
+      this.mode = 'gone';
+      return;
+    }
+    const over = this.#finished(now);
+    if (over && this.anim !== this.#verdict) return this.#judge(over, now);
+    if (this.#acted && this.anim === this.#acted.shown) this.#acted.settled = true;
+    this.#next(now);
+  }
+
+  /** He is shaken as long as the pointer jerks him about; it shows for a while afterwards. */
+  #held(now) {
+    const since = this.#shake.since(now);
+    if (since !== null && this.anim !== SHAKEN) this.#start('drag', SHAKEN, since);
+    else if (since === null && this.anim === SHAKEN) this.#start('drag', DRAGGED, now);
+    if (since !== null) this.#shakenAt = now;
   }
 
   /** Follows the animation's path, or steps away from the wall if its props need the space. True on the way. */
   #travel(now, dt) {
     const body = this.#body;
     const [left, right] = reach(this.anim);
-    if (!this.anim.path) return !body.makeRoom(left, right, dt);
+    if (this.gentle || !this.anim.path) return !body.makeRoom(left, right, this.gentle ? Infinity : dt);
     const t = now - this.since;
     const at = this.anim.path(Math.min(1, t / this.anim.ms));
     const blend = Math.min(1, t / 700);
@@ -359,9 +448,15 @@ export class Brain {
     const body = this.#body;
     // at large sizes the top of the picture is outside the box: keep the progress bar inside
     pose.hudY = Math.max(0, Math.ceil((48 * body.scale + body.lift - body.floor) / body.scale));
+    if (this.mode === 'fly') {
+      const room = Math.min(body.lift, body.ceiling - body.lift) > 12 * body.scale;
+      this.anim.run(pose, t, { vx: body.vx, vy: body.vy, room, sliding: body.lift === 0 && body.vy === 0 });
+      if (this.#hit && now - this.#hit.at < SQUASHED) crash(pose, this.#hit);
+      return pose;
+    }
     this.anim.run(pose, t);
     if (this.mode === 'walk') pose.lookX = body.heading;
-    if (this.mode === 'anim' && CALM.includes(this.anim)) {
+    if (this.mode === 'anim' && this.#idling) {
       pose.lookX = this.look ?? pose.lookX;
       if (this.hovered) pose.eyes = 'happy';
     }

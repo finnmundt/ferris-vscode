@@ -40,6 +40,7 @@ export function listenToMouse(hit, body, brain, clock, changed) {
       brain.grab(now);
       hit.classList.add('held');
     }
+    brain.carry(e.clientX, e.clientY, now);
     body.x = body.clamp(e.clientX - press.offX);
     body.lift = Math.min(Math.max(0, body.floor - (e.clientY - press.offY)), body.ceiling);
     press.trail = [...recent(press.trail, now), { x: e.clientX, y: e.clientY, t: now }];

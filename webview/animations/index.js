@@ -1,6 +1,7 @@
 // The registry: everything outside animations/ imports from this file only.
 
-import CALM from './calm.js';
+import CALM, { STILL } from './calm.js';
+import REACTIONS from './clicks.js';
 import moves from './special/moves.js';
 import daily from './special/daily.js';
 import rust from './special/rust.js';
@@ -18,8 +19,8 @@ import files from './events/files.js';
 import theme from './events/theme.js';
 import builds from './events/builds.js';
 
-export { CALM };
-export { REACTIONS, DIZZY, DRAGGED, LANDING, WALK } from './interaction.js';
+export { CALM, STILL, REACTIONS };
+export { WALK, DRAGGED, SHAKEN, FLYING, LANDING, HARD_LANDING, DIZZY } from './moves.js';
 export { WORK, RESULTS, working, result } from './jobs/index.js';
 
 /** Shown every few minutes, out of the blue. */

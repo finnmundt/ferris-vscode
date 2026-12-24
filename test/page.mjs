@@ -2,13 +2,14 @@
 
 const ORIGIN = 'vscode-webview://test';
 let pages = 0;
+let draws = 0; // pictures put on the canvas
 
 const element = () => ({
   style: {}, hidden: false, textContent: '', offsetWidth: 80, offsetHeight: 16, on: {},
   classList: { add() {}, remove() {} },
   addEventListener(type, fn) { this.on[type] = fn; },
   setPointerCapture() {},
-  getContext: () => ({ putImageData: (image) => (element.drawn = image.data) }),
+  getContext: () => ({ putImageData: () => draws++ }),
 });
 
 /** Loads a fresh copy of main.js into a box of the given size. `advance()` lets its time pass. */
@@ -28,6 +29,7 @@ export async function openPage({ width = 300, height = 500, saved } = {}) {
     wakes: { timer: 0, frame: 0 },
     fps: 60,
     now: () => now,
+    draws: () => draws,
     waiting: () => timers.size,
     send: (data) => listeners.message({ data, origin: ORIGIN }),
     fire: (type, event = {}) => listeners[type]?.(event),
@@ -76,7 +78,7 @@ export async function openPage({ width = 300, height = 500, saved } = {}) {
   Object.defineProperty(globalThis, 'performance', { value: { timeOrigin: 1e12, now: () => now }, configurable: true });
 
   await import(`../webview/main.js?page=${++pages}`);
-  page.state = (more) => page.send({ type: 'state', hasTerminal: true, size: 2, roam: true, bubbles: false, jobs: [], resting: null, ...more });
+  page.state = (more) => page.send({ type: 'state', hasTerminal: true, size: 2, roam: true, bubbles: false, focused: true, jobs: [], resting: null, ...more });
   page.saved = () => saved;
   return page;
 }

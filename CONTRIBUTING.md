@@ -21,15 +21,17 @@ One rule: installing the `.vsix` is the only step a user ever takes. Never patch
       jobs.js  parse.js           terminal commands and tasks: which kind, progress, exit code
       triggers/<group>.js         notice things in VS Code and call emit(id, cooldownSeconds)
     webview/                      inside the view (ES modules)
-      main.js                     connects the parts, decides when to wake up
+      main.js                     connects the parts, sleeps until the picture changes
       brain.js                    what he does next
-      body.js                     where he is: walking, falling, the walls
+      body.js                     where he is: walking, flying, bouncing off the walls
+      shake.js                    tells shaking from carrying
       mouse.js  stage.js          input and output, the only files that touch the page
       sprite.js                   the crab, palette, drawing primitives, pixel font
       animations/
         index.js                  registry; the only import used outside this folder
         kit.js  props.js          shared helpers and shared pixel art: look here first
-        calm.js  interaction.js   idles; click, drag, land, walk
+        calm.js  clicks.js        idles, answers to a click
+        moves.js                  walking, carried, shaken, flying, landing
         special/<theme>.js        random specials
         events/<group>.js         reactions, same group names as lib/triggers
         jobs/cargo/<command>.js   five scenes per command
@@ -46,7 +48,9 @@ Each needs only the files named.
 **New random special:** add `{ id, label, ms, say?, path?, run(p, t) }` to a file in `animations/special/`.
 
 **New idle:** the same in `animations/calm.js`. At least 5 seconds, small movements, props within 21 pixels of
-his middle.
+his middle. Idles get a new picture every 240 ms at most (`every`), so give what moves a multiple of that.
+
+**New answer to a click:** the same in `animations/clicks.js`. 0.6 to 2 seconds, props within 21 pixels as well.
 
 **New reaction:** add the animation to `animations/events/<group>.js` and `emit('<id>', seconds)` to
 `lib/triggers/<group>.js`. A new group also goes into both `index.js` files. 4 seconds at most. Flags: `polite`

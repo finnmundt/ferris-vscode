@@ -1,6 +1,8 @@
 // Every animation with its category, for the tests, the renderer and the overview in docs/.
 import { readdirSync } from 'node:fs';
-import { CALM, SPECIALS, EVENTS, REACTIONS, DIZZY, DRAGGED, LANDING, WALK, WORK, working, result } from '../webview/animations/index.js';
+import {
+  CALM, STILL, SPECIALS, EVENTS, REACTIONS, WALK, DRAGGED, SHAKEN, FLYING, LANDING, HARD_LANDING, DIZZY, WORK, working, result,
+} from '../webview/animations/index.js';
 
 export const TOOLS = ['git', 'npm', 'task']; // one scene each; every other kind of command is Rust's and has five
 export const job = (kind, more) => ({ id: 1, kind, state: 'running', phase: '', done: 12, total: 40, passed: 0, failed: 0, ...more });
@@ -12,7 +14,7 @@ export const CATALOG = [
   ...of('idle', CALM),
   ...of('special', SPECIALS),
   ...of('click', REACTIONS),
-  ...of('move', [WALK, DRAGGED, LANDING, DIZZY]),
+  ...of('move', [WALK, STILL, DRAGGED, SHAKEN, FLYING, LANDING, HARD_LANDING, DIZZY]),
   ...of('rust', scenes(Object.keys(WORK).filter((kind) => !TOOLS.includes(kind)))),
   ...of('tool', scenes(TOOLS)),
   ...of('result', ['ok', 'fail', 'stopped'].map((state) => result(job('build', { state })))),

@@ -1,16 +1,18 @@
 // You step away, come back, or have been at it for a long time. Triggered by lib/triggers/session.js.
 
-import { set } from '../../sprite.js';
-import { frame, wave, front, happy, bothClaws, floaters } from '../kit.js';
+import { set, art } from '../../sprite.js';
+import { frame, wave, front, happy, bothClaws } from '../kit.js';
 import { ZED } from '../props.js';
 
 export default [
   // `stay`: keeps going, and replaces idling, until an animation that `ends` it
-  { id: 'dozing', label: 'Dozing while you are away', ms: Infinity, stay: true, asleep: true, run(p, t) {
+  { id: 'dozing', label: 'Dozing while you are away', ms: Infinity, every: 1200, stay: true, asleep: true, run(p, t) {
+    // he may do this all night, so there is a new picture only every now and then
     p.eyes = 'closed'; p.legs = 'tuck';
-    p.bob = 2 + frame(t, 1300);
+    p.bob = 2 + frame(t, 2400);
     bothClaws(p, 0, 4, false);
-    if (t > 1500) floaters(p, t - 1500, ZED, { count: 2, period: 3600, spread: 10, rise: 14 });
+    const n = frame(t, 1200, 4);
+    front(p, (b, f) => { for (let i = 0; i < n; i++) art(b, ZED, f.cx + 2 + i * 5, f.top - 6 - i * 6); });
   } },
   { id: 'wake', label: 'Welcome back', ms: 2600, ends: 'dozing', say: "you're back!", run(p, t) {
     if (t < 500) { p.eyes = 'wide'; p.mouth = 'open'; p.dy = -Math.round(Math.sin((t / 500) * Math.PI) * 7); }

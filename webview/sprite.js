@@ -140,6 +140,8 @@ const EYES = {
   heart: ['....', 'RR.R', 'RRRR', '.RR.', '....'],
   star: ['.Y..', 'YYY.', '.Y..', '...Y', '....'],
   angry: ['E...', 'EE..', 'EWEE', 'EEEE', '.EE.'],
+  crossed: ['WWWW', 'WWEE', 'WWEE', 'WWWW'],
+  none: [],
 };
 
 const MOUTHS = {
@@ -217,7 +219,7 @@ function drawFace(buf, x, y, pose) {
   const ex = Math.round(pose.lookX);
   const ey = Math.round(pose.lookY);
   art(buf, eye, x + 5 + ex, y + 3 + ey);
-  art(buf, eye, x + 15 + ex, y + 3 + ey, { flip: pose.eyes === 'angry' });
+  art(buf, eye, x + 15 + ex, y + 3 + ey, { flip: ['angry', 'crossed'].includes(pose.eyes) });
   art(buf, MOUTHS[pose.mouth] || [], x + 9, y + 8);
   if (pose.blush) {
     rect(buf, x + 3, y + 8, 2, 1, 'P');

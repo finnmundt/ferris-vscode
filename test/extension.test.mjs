@@ -214,7 +214,7 @@ test('five quiet minutes make him doze, the next sign of you wakes him, an hour 
   assert.deepEqual(events(news()), ['dozing']);
   vscode.window.onDidChangeWindowState.fire(state); // losing the focus is no sign of you
   fromView.fire({ type: 'ready' });
-  assert.equal(news()[0].resting, 'dozing');
+  assert.equal(news().find((m) => m.type === 'state').resting, 'dozing');
   move();
   assert.deepEqual(events(news()), ['wake']);
   for (let minute = 0; minute < 66; minute++) {
