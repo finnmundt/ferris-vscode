@@ -1,8 +1,9 @@
 // Bundles the source into dist/, the only code that ships: one file for the extension, one for the view.
 import { rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { build } from 'esbuild';
 
-process.chdir(new URL('..', import.meta.url).pathname);
+process.chdir(join(import.meta.dirname, '..'));
 rmSync('dist', { recursive: true, force: true });
 const shared = { bundle: true, minify: true, outdir: 'dist', logLevel: 'info' };
 

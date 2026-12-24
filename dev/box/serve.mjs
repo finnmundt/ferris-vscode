@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
 
 const { page } = createRequire(import.meta.url)('../../lib/page.js');
-const root = new URL('../../', import.meta.url).pathname;
+const root = join(import.meta.dirname, '../..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 
 /** The page VS Code would show, plus the stand-in. `?built` takes the bundle from dist/ instead of the source. */

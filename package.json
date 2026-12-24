@@ -1,13 +1,20 @@
 {
   "name": "ferris-pet",
-  "displayName": "Ferris: Terminal Pet",
-  "description": "Ferris the Rust crab lives under your file explorer, in 8-bit, and reacts to what you do.",
-  "version": "1.3.0",
+  "displayName": "Ferris: Pixel Pet",
+  "description": "Ferris the crab lives under your file explorer in 8-bit. He acts out your cargo commands and reacts to Git, the debugger and your editor.",
+  "version": "1.4.0",
   "publisher": "local",
   "license": "MIT",
+  "author": {
+    "name": "Finn Mundt"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/finnmundt/ferris-vscode.git"
+  },
+  "homepage": "https://github.com/finnmundt/ferris-vscode#readme",
+  "bugs": {
+    "url": "https://github.com/finnmundt/ferris-vscode/issues"
   },
   "icon": "media/icon.png",
   "engines": {
@@ -19,15 +26,29 @@
   "keywords": [
     "ferris",
     "rust",
-    "pet",
-    "terminal",
-    "pixel",
     "cargo",
-    "crab"
+    "crab",
+    "pet",
+    "companion",
+    "pixel art",
+    "8-bit",
+    "animation",
+    "fun"
   ],
+  "galleryBanner": {
+    "color": "#1e1e1e",
+    "theme": "dark"
+  },
+  "pricing": "Free",
   "extensionKind": [
     "ui"
   ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
   "main": "./dist/extension.js",
   "contributes": {
     "views": {

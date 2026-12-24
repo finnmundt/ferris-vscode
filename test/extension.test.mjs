@@ -1,7 +1,7 @@
 // The extension itself on a stand-in for VS Code: what it sends to the view, and when.
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import Module, { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -104,7 +104,7 @@ test('the size stays between 1 and 5', () => {
 test('the page allows nothing but its own script and style', () => {
   const { view } = start();
   const [, csp] = /Content-Security-Policy" content="([^"]+)"/.exec(view.webview.html);
-  assert.match(csp, /^default-src 'none'; script-src 'nonce-[\w+/=]+'; style-src CSP;$/);
+  assert.match(csp, /^default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'nonce-[\w+/=]+'; style-src CSP;$/);
   assert.ok(!/https?:/.test(view.webview.html));
   assert.deepEqual(view.webview.options.localResourceRoots, ['ext/dist']);
 });
@@ -239,4 +239,16 @@ test('five quiet minutes make him doze, the next sign of you wakes him, an hour 
     mock.timers.tick(60000);
   }
   assert.deepEqual(events(news()), ['takeBreak']);
+});
+
+test('nothing you type or run is stored or sent', () => {
+  const root = new URL('../', import.meta.url);
+  const inside = (dir) => readdirSync(new URL(dir, root), { recursive: true }).filter((file) => file.endsWith('.js')).map((file) => dir + file);
+  const source = ['extension.js', ...inside('lib/'), ...inside('webview/')].map((file) => readFileSync(new URL(file, root), 'utf8')).join('\n');
+  const all = (pattern) => [...new Set([...source.matchAll(pattern)].map(([, found]) => found))].sort();
+
+  assert.deepEqual(all(/require\('([^.][^']*)'\)/g), ['node:crypto', 'vscode']); // no http, no files, no processes
+  assert.deepEqual(all(/(\bimport\(|\bfetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|openExternal|TelemetryLogger|Storage\b|indexedDB)/g), []);
+  assert.deepEqual(all(/globalState\.update\('(\w+)'/g), ['builds', 'introduced']);
+  assert.deepEqual(all(/(\w+State\.update\(|\.setState\(.*)/g), ['.setState({ spot, specialAt: brain.specialAt });', 'globalState.update(']);
 });
