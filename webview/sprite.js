@@ -174,7 +174,7 @@ export function defaultPose() {
     tint: null, // { fromColor: toColor }
     back: [], // painters drawn behind Ferris
     front: [], // painters drawn in front
-    hudY: 0, // pushes the progress bar down when the view is too low for it
+    seen: { left: 0, right: W, top: 0 }, // the part of the picture that is inside the box
   };
 }
 

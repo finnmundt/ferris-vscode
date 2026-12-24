@@ -62,7 +62,7 @@ export default [
     p.eyes = 'closed'; p.mouth = 'none';
     bothClaws(p, 3, -6 + frame(t, 140) * 2, frame(t, 140) === 0);
     front(p, (b, f) => {
-      rect(b, f.cx - 4, f.top + 8, 8, 1, 'E'); rect(b, f.cx - 3, f.top + 9, 6, 4 + frame(t, 80), 'P'); rect(b, f.cx - 0.5, f.top + 9, 1, 3, 'R');
+      rect(b, f.cx - 4, f.top + 8, 8, 1, 'E'); rect(b, f.cx - 2, f.top + 9, 4, 3 + frame(t, 80), 'P');
       dots(b, 8, ['W', 'B'], (i) => { const far = 5 + ((t / 35 + i * 3) % 9); return [f.cx + (i % 2 ? far : -far), f.top + 8 + (i % 4) * (far / 8)]; });
     });
   } },
@@ -215,11 +215,10 @@ export default [
   } },
   { id: 'nope', label: 'Nope', ms: 1300, run(p, t) {
     // claws crossed, head shaking
-    p.eyes = 'closed'; p.mouth = 'none'; p.dx = wave(t, 320, 2);
-    p.clawL.hidden = p.clawR.hidden = true;
-    front(p, (b, f) => {
-      for (let i = 0; i < 3; i++) { line(b, f.cx - 11, f.top + 8 + i, f.cx + 7, f.top + 13 + i, i < 2 ? 'L' : 'K'); line(b, f.cx + 10, f.top + 8 + i, f.cx - 8, f.top + 13 + i, i < 2 ? 'L' : 'K'); }
-      if (frame(t, 260) === 0) for (const side of [-1, 1]) for (const thick of [0, 1]) line(b, f.cx - 4 * side + thick, f.top - 12, f.cx + 4 * side + thick, f.top - 4, 'R');
+    p.eyes = 'closed'; p.mouth = 'flat'; p.dx = wave(t, 320, 2);
+    bothClaws(p, 11, 6, false); p.clawL.y = 7;
+    if (frame(t, 260) === 0) front(p, (b, f) => {
+      for (const side of [-1, 1]) for (const thick of [0, 1]) line(b, f.cx - 4 * side + thick, f.top - 12, f.cx + 4 * side + thick, f.top - 4, 'R');
     });
   } },
   { id: 'goggle', label: 'Eyes on stalks', ms: 1400, run(p, t) {

@@ -2,7 +2,7 @@
 
 import { GROUND, set, rect, art, line } from '../../../sprite.js';
 import { frame, wave, part, front, happy, aside, grip, spark } from '../../kit.js';
-import { GEAR } from '../../props.js';
+import { GOLD, GEAR } from '../../props.js';
 
 const WRENCH = ['NN.NN', 'NNNNN', '.NNN.', '..N..', '..N..', '..N..', '.NNN.'];
 const BUG = ['D.....D', '.DGGGD.', 'DGDGDGD', '.DGGGD.', 'D.....D'];
@@ -10,9 +10,17 @@ const VASE = ['...VVVVVVVV...', '....VVVVVV....', '.....VVVV.....', '.....VVVV..
 
 export default [
   { id: 'wrench', label: 'Tightening a gear', run(p, t) {
+    aside(p, 8);
     const turn = frame(t, 280);
-    grip(p, turn ? 2 : -3); p.lookX = 1; p.mouth = 'tongue';
-    front(p, (b, f) => { art(b, WRENCH, f.cx + 15, f.top + (turn ? 4 : -1)); art(b, GEAR, f.cx + 21, GROUND - 7); });
+    grip(p, turn ? 1 : -3); p.mouth = 'tongue';
+    front(p, (b, f) => {
+      rect(b, 46, 30, 15, 18, 'D'); rect(b, 48, 32, 11, 1, 'N');
+      art(b, turn ? GEAR : GOLD, 50, 35);
+      // the jaws stay on the gear, the handle goes up and down with his claw
+      const y = f.top + 5 + p.clawR.y;
+      line(b, f.cx + 17, y, 49, 38, 'W'); line(b, f.cx + 17, y + 1, 49, 39, 'W');
+      rect(b, 49, 36, 2, 2, 'W'); rect(b, 49, 40, 2, 2, 'W');
+    });
   } },
   { id: 'bandage', label: 'Putting on plasters', run(p, t) {
     aside(p);

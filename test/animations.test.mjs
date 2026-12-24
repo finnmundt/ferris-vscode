@@ -107,7 +107,7 @@ test('flight paths stay inside the box and come back down', () => {
   for (const anim of SPECIALS.filter((a) => a.path)) {
     for (let u = 0; u <= 1; u += 0.005) {
       const { x, y } = anim.path(u);
-      assert.ok(x >= -0.001 && x <= 1.001 && y >= -0.02 && y <= 1.001, `${anim.id} at ${u}: ${x}, ${y}`);
+      assert.ok(x >= -0.001 && x <= 1.001 && y >= -0.001 && y <= 1.001, `${anim.id} at ${u}: ${x}, ${y}`);
     }
     assert.ok(Math.abs(anim.path(1).y) < 0.01, `${anim.id} ends in the air`);
   }

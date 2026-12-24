@@ -2,7 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CALM, SPECIALS, EVENTS, REACTIONS, WORK, RESULTS } from '../webview/animations/index.js';
+import { hud } from '../webview/animations/jobs/hud.js';
 import { Brain } from '../webview/brain.js';
+import { W, compose, defaultPose } from '../webview/sprite.js';
 import { openPage, job } from './page.mjs';
 
 let page;
@@ -552,4 +554,25 @@ test('reduced motion: he never moves through the box, and shows at most a pictur
   assert.ok(load(6).draws <= 1.5);
   assert.equal(page.wakes.frame, 0);
   assert.deepEqual(page.at(2), { x, ground });
+});
+
+test('the progress bar stays inside the box', async () => {
+  for (const [width, height, size] of [[170, 90, 2], [300, 150, 5], [300, 400, 1]]) {
+    for (const spot of [0, 1]) {
+      page = await openPage({ width, height, saved: { spot } });
+      page.state({ size, roam: false });
+      page.advance(3000);
+      run();
+      run({ done: 1000, total: 1200 }); // the label gets longer while he is standing there
+      page.advance(1500);
+      const { left, right, top } = brain.pose(1e12 + page.now()).seen;
+      const pose = { ...defaultPose(), gone: true, seen: { left, right, top } };
+      hud(pose, 0, job('build', { done: 1000, total: 1200 }));
+      const drawn = [...compose(pose)].flatMap((color, i) => (color ? [[i % W, Math.floor(i / W)]] : []));
+      const [columns, rows] = [drawn.map(([x]) => x), drawn.map(([, y]) => y)];
+      const where = `${width}x${height} at ${size}, spot ${spot}: ${Math.min(...columns)}..${Math.max(...columns)} of ${left}..${right}`;
+      assert.ok(Math.min(...columns) >= left && Math.min(...rows) > top, where);
+      assert.ok(Math.max(...columns) < right, where);
+    }
+  }
 });

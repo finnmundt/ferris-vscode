@@ -23,7 +23,7 @@ import cargo from './cargo/cargo.js';
 import git from './git.js';
 import npm from './npm.js';
 import task from './task.js';
-import { hud, jobLabel } from './hud.js';
+import { hud } from './hud.js';
 
 export { RESULTS, result } from './results.js';
 
@@ -39,9 +39,8 @@ export function working(job, variant = 0) {
     ms: Infinity,
     run(p, t) {
       scene.run(p, t);
-      const fraction = job.total && job.phase !== 'running' ? job.done / job.total : null;
       // the command may be over already; the verdict waits until the scene has had its time
-      hud(p, t, { label: jobLabel({ ...job, state: 'running' }), fraction, color: job.phase === 'running' ? 'G' : 'O' });
+      hud(p, t, { ...job, state: 'running' });
     },
   };
 }

@@ -10,7 +10,6 @@ const LEAF = ['..GG.', '.GGGG', 'GGGG.', 'C....'];
 const BOWTIE = ['VV...VV', 'VVVWVVV', 'VVVWVVV', 'VV...VV'];
 const CLOTH = ['.BWBWB.', 'BWBWBWB', 'WBWBWBW', '.WBWBW.'];
 const CONCH = ['..PPPP..', '.PTTTTP.', 'PTPPPPTP', 'PTPTTPTP', 'PTPPTPTP', 'PTTTTPTP', '.PPPPTP.', 'WWWWWWP.'];
-const FAN = ['..RWRWR..', 'RWRWRWRWR', 'WRWRWRWRW', '.WRWRWRW.', '..RWRWR..', '...RWR...', '....C....', '....C....'];
 
 /** Slow breathing and the odd blink: the base under every calm animation. */
 export function breathe(p, t) {
@@ -199,8 +198,11 @@ export default [
     const swing = frame(t, 480);
     p.clawR.x = 2; grip(p, -1); p.eyes = 'half'; p.blush = true;
     front(p, (b, f) => {
-      art(b, FAN, f.cx + 10 + swing * 2, f.top - 8);
-      for (const y of [1, 4]) rect(b, f.cx + 1 - swing * 2, f.top - 7 + y, 5, 1, 'N'); // the breeze
+      // a folding fan, spread out above his claw
+      for (let a = 0.5; a < 2.65; a += 0.06) line(b, f.cx + 13, f.top + 1, f.cx + 13 + Math.cos(a + swing * 0.3 - 0.15) * 8, f.top + 1 - Math.sin(a + swing * 0.3 - 0.15) * 9, Math.floor(a * 3.5) % 2 ? 'P' : 'R');
+      rect(b, f.cx + 12, f.top, 2, 2, 'C');
+      for (const [y, wide] of [[-6, 5], [-3, 3]]) line(b, f.cx + 4 - swing * 3 - wide, f.top + y, f.cx + 4 - swing * 3, f.top + y - 1, 'B'); // the breeze
+      if (frame(t, 1920) === 0) rect(b, f.cx - 11, f.top - 2 + frame(t, 480), 1, 2, 'B'); // sweat
     });
   }),
   calm('seashell', 'Listening to the sea', 11000, (p, t) => {

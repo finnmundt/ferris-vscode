@@ -1,15 +1,15 @@
 // Scenes while `cargo <anything else>` runs.
 
 import { GROUND, set, rect, text, art, line } from '../../../sprite.js';
-import { frame, wave, part, clamp01, front, happy, aside, steps, grip, claws, disc } from '../../kit.js';
+import { frame, wave, part, clamp01, front, happy, aside, steps, grip, disc, bothClaws } from '../../kit.js';
 import { CRATE, SMALL, BOARD } from '../../props.js';
 
 export default [
   { id: 'carrying', label: 'Carrying a crate', run(p, t) {
-    claws(p, -8);
+    bothClaws(p, 8, -9, false);
     steps(p, t, 180);
-    p.dx = wave(t, 2200, 5);
-    front(p, (b, f) => art(b, CRATE, f.cx - 4, f.top - 6 + frame(t, 360)));
+    p.dx = wave(t, 2200, 5); p.bob = frame(t, 360);
+    front(p, (b, f) => art(b, CRATE, f.cx - 4, f.top - 9));
   } },
   { id: 'ship', label: 'Loading a ship', run(p, t) {
     aside(p);
@@ -49,15 +49,16 @@ export default [
   { id: 'handcart', label: 'Pushing a hand truck', run(p, t) {
     const u = part(t, 3600);
     const back2 = u > 0.5;
-    p.dx = Math.round((back2 ? 2 - u * 2 : u * 2) * 11) - 11;
+    p.dx = Math.round((back2 ? 2 - u * 2 : u * 2) * 10) - 11;
     steps(p, t, 150);
-    grip(p, 3); p.lookX = back2 ? -1 : 1;
+    grip(p, 0); p.lookX = back2 ? -1 : 1;
     p.mouth = 'wavy'; p.bob = frame(t, 300);
     front(p, (b, f) => {
-      const x = f.cx + 16;
-      line(b, x - 2, f.top + 6, x + 2, GROUND - 4, 'N'); rect(b, x, GROUND - 4, 13, 2, 'N');
-      disc(b, x + 3, GROUND - 1, 1, 'D');
-      art(b, CRATE, x + 4, GROUND - 10); art(b, SMALL, x + 5 + wave(t, 500, 1), GROUND - 15); art(b, SMALL, x + 6 - wave(t, 500, 1), GROUND - 20);
+      const x = f.cx + 20;
+      line(b, x - 3, 34, x, 37, 'R'); rect(b, x, 26, 1, GROUND - 29, 'R'); rect(b, x, GROUND - 4, 11, 1, 'R');
+      disc(b, x, GROUND - 2, 1, 'N');
+      const shaky = wave(t, 500, 1);
+      art(b, CRATE, x + 2, GROUND - 10); art(b, CRATE, x + 2, GROUND - 16); art(b, SMALL, x + 3 + shaky, GROUND - 21);
     });
   } },
 ];

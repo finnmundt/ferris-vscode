@@ -82,7 +82,10 @@ export default [
       if (sunk < 1) art(b, CRATE, 51, GROUND - 7 + sunk * 8);
       const heap = Math.floor(clamp01((t - 900) / 700) * 5);
       for (let i = 0; i < heap; i++) rect(b, 48 + i, GROUND - 1 - i, 14 - i * 2, 1, 'C');
-      if (t > 1800) { rect(b, 54, GROUND - 16, 2, 11, 'N'); rect(b, 51, GROUND - 13, 8, 2, 'N'); }
+      if (t > 1800) {
+        rect(b, 52, GROUND - 15, 6, 1, 'N'); rect(b, 51, GROUND - 14, 8, 9, 'N'); // a headstone
+        rect(b, 53, GROUND - 12, 4, 1, 'D'); rect(b, 53, GROUND - 10, 3, 1, 'D');
+      }
     });
   } },
 ];

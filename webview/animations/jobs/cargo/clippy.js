@@ -1,7 +1,7 @@
 // Scenes while `cargo clippy` runs.
 
 import { set, rect, art, line } from '../../../sprite.js';
-import { frame, wave, part, front, aside, grip, box, disc, dots } from '../../kit.js';
+import { frame, part, front, aside, grip, box, disc, dots, happy } from '../../kit.js';
 import { BOARD, SPECS } from '../../props.js';
 
 export default [
@@ -26,38 +26,52 @@ export default [
     });
   } },
   { id: 'lintroller', label: 'Rolling off the lint', run(p, t) {
-    const at = wave(t, 2200, 13);
-    grip(p, -3); p.eyes = 'closed'; p.mouth = 'smile';
+    // rolls over his back and picks up the fluff on the way
+    const u = part(t, 3200);
+    const at = Math.round(9 - Math.min(1, u * 1.4) * 18);
+    p.clawR.x = 9 - at; grip(p, -8); p.lookY = -1; p.mouth = 'tongue';
+    if (u > 0.75) { p.eyes = 'happy'; p.mouth = 'smile'; }
     front(p, (b, f) => {
-      for (let i = 0; i < 9; i++) {
-        const x = -11 + i * 3;
-        if (Math.floor(t / 2200) % 2 === 0 ? x > at : x < at) set(b, f.cx + x, f.top + 2 + ((i * 5) % 8), 'W');
+      for (let i = 0; i < 7; i++) {
+        const x = -10 + i * 3;
+        if (x < at) { rect(b, f.cx + x, f.top - 2 + (i % 2), 2, 2, 'T'); set(b, f.cx + x + 1, f.top - 3 + (i % 2), 'T'); }
       }
-      rect(b, f.cx + at - 2, f.top - 2, 5, 9, 'B');
-      rect(b, f.cx + at - 2, f.top + frame(t, 80, 8) - 2, 5, 1, 'W');
-      line(b, f.cx + at, f.top - 3, f.cx + at + 4, f.top - 9, 'N');
+      line(b, f.cx + at + 6, f.top - 6, f.cx + at + 1, f.top - 3, 'B');
+      rect(b, f.cx + at - 3, f.top - 5, 6, 5, 'W');
+      rect(b, f.cx + at - 3, f.top - 5 + frame(t, 80, 5), 6, 1, 'N');
+      dots(b, Math.floor(u * 6), ['T'], (i) => [f.cx + at - 3 + ((i * 2) % 6), f.top - 5 + ((i + Math.floor(t / 80)) % 5)]);
     });
   } },
   { id: 'pruning', label: 'Pruning a tree', run(p, t) {
-    aside(p, 9);
-    p.clawR.y = -6 + frame(t, 700, 3) * 4; p.clawR.open = frame(t, 160) === 0;
-    front(p, (b) => {
-      rect(b, 53, 40, 2, 8, 'C');
-      const trimmed = part(t, 4200);
-      for (const [x, y, r] of [[54, 30, 6], [50, 37, 4], [59, 37, 4]]) disc(b, x, y, r, 'G');
-      if (trimmed < 0.6) for (const [x, y] of [[47, 26], [61, 28], [55, 21], [49, 44], [62, 42]]) disc(b, x, y, 1, 'G');
-      dots(b, 8, ['G'], (i) => [45 + ((i * 7) % 16), 24 + ((t / 45 + i * 6) % 24)]);
+    aside(p);
+    const u = part(t, 4200);
+    const open = frame(t, 350) === 0 && u < 0.7;
+    grip(p, -6 + Math.floor(u * 4) * 2);
+    if (u > 0.7) happy(p);
+    front(p, (b, f) => {
+      rect(b, 55, 40, 2, 8, 'C');
+      for (const [x, y, r] of [[56, 30, 6], [53, 36, 4], [59, 36, 4]]) disc(b, x, y, r, 'G');
+      const twigs = [[56, 21], [61, 25], [62, 33], [50, 26], [50, 40], [62, 41]];
+      twigs.slice(Math.floor(u * 9)).forEach(([x, y]) => disc(b, x, y, 1, 'G'));
+      // shears
+      const y = f.top + 5 + p.clawR.y;
+      const gap = open ? 4 : 1;
+      line(b, f.cx + 16, y, f.cx + 25, y - gap, 'W'); line(b, f.cx + 16, y + 1, f.cx + 25, y + 1 + gap, 'W');
+      disc(b, f.cx + 17, y, 1, 'R');
+      if (u < 0.7) dots(b, 6, ['G'], (i) => [48 + ((i * 5) % 14), 26 + ((t / 45 + i * 6) % 21)]);
     });
   } },
   { id: 'referee', label: 'Showing a yellow card', run(p, t) {
-    p.mouth = 'open'; p.eyes = 'angry';
+    p.eyes = 'angry';
     const card = t % 2400 > 700;
-    p.clawL.x = 6; p.clawL.y = 3; p.clawL.open = false;
-    if (card) grip(p, -8 + frame(t, 250));
+    p.mouth = card ? 'open' : 'none';
+    p.clawL.x = 7; p.clawL.y = 3; p.clawL.open = false;
+    if (card) grip(p, -7 + frame(t, 250));
     front(p, (b, f) => {
-      rect(b, f.cx - 5, f.top + 9, 5, 3, 'N'); set(b, f.cx - 1, f.top + 8, 'N');
-      if (!card) dots(b, 9, ['W'], (i) => [f.cx - 8 - (i % 3) * 3, f.top + 5 + Math.floor(i / 3) * 3 + frame(t, 100)]);
-      else rect(b, f.cx + 14, f.top - 15 + frame(t, 250), 8, 10, 'Y');
+      if (card) return rect(b, f.cx + 13, f.top - 13 + frame(t, 250), 7, 8, 'Y');
+      // a blast on the whistle
+      art(b, ['NNNWW', 'NDNNN', '.NN..'], f.cx - 4, f.top + 8);
+      for (let i = 0; i < 3; i++) line(b, f.cx - 14 - frame(t, 100), f.top + 3 + i * 3, f.cx - 18 - frame(t, 100), f.top + i * 5 - 1, 'W');
     });
   } },
 ];

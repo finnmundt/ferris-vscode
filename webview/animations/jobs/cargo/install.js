@@ -20,11 +20,11 @@ export default [
     aside(p); p.mouth = 'tongue';
     const n = Math.floor(t / 900) % 4;
     const [sx, sy] = [[49, 29], [59, 29], [59, 41], [49, 41]][n];
-    grip(p, (sy - 36) / 2 + frame(t, 120));
+    grip(p, sy - 37);
     front(p, (b, f) => {
       rect(b, 46, 26, 17, 19, 'N'); rect(b, 51, 32, 7, 7, 'D');
       for (let i = 0; i < 4; i++) set(b, [49, 59, 59, 49][i], [29, 29, 41, 41][i], i < n ? 'G' : 'D');
-      line(b, f.cx + 15, f.top + 5, sx - 4, sy, 'R'); line(b, sx - 3, sy, sx - 1, sy, 'W');
+      rect(b, f.cx + 19, sy - 1, 5, 3, frame(t, 120) ? 'R' : 'P'); rect(b, f.cx + 24, sy, sx - f.cx - 24, 1, 'W'); // it turns
       if (frame(t, 120)) { set(b, sx + 1, sy - 2, 'Y'); set(b, sx + 1, sy + 2, 'Y'); }
     });
   } },

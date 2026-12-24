@@ -25,6 +25,7 @@ export function listenToMouse(hit, body, brain, clock, changed) {
   }
 
   function take(now) {
+    body.hold(body.x, body.lift);
     // he hangs from the pointer where it was pressed
     press.dx = body.x - press.x;
     press.dy = body.lift + press.y;

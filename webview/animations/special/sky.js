@@ -109,7 +109,7 @@ export default [
       }
     } },
   { id: 'levitate', label: 'Meditating', ms: 8000,
-    path: (u) => ({ x: 0.5, y: Math.sin(clamp01((u - 0.1) / 0.8) * Math.PI) * 0.45 + (u > 0.1 && u < 0.9 ? Math.sin(u * 40) * 0.015 : 0) }),
+    path: (u) => ({ x: 0.5, y: Math.sin(clamp01((u - 0.1) / 0.8) * Math.PI) * (0.45 + Math.sin(u * 40) * 0.02) }),
     run(p, t) {
       p.eyes = 'closed'; p.mouth = 'smile'; p.legs = 'tuck';
       claws(p, 3, false);

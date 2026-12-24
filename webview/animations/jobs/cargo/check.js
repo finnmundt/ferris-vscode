@@ -1,15 +1,25 @@
 // Scenes while `cargo check` runs.
 
-import { W, GROUND, set, rect, art } from '../../../sprite.js';
+import { W, GROUND, set, rect } from '../../../sprite.js';
 import { frame, wave, part, front, back, aside, grip, bothClaws, box, disc, dots } from '../../kit.js';
-import { GLASS } from '../../props.js';
+import { lens } from '../../props.js';
 
 export default [
   { id: 'magnifier', label: 'Looking closely', run(p, t) {
-    const x = wave(t, 2000, 8);
-    p.clawR.y = -1; p.mouth = 'flat';
-    p.lookX = x > 2 ? 1 : x < -2 ? -1 : 0;
-    front(p, (b, f) => art(b, GLASS, f.cx + x - 2, f.top + 2));
+    aside(p); p.mouth = 'flat';
+    const u = part(t, 4800);
+    const line2 = Math.floor(u * 3);
+    const x = 50 + Math.round((u * 3 - line2) * 7);
+    const y = 26 + line2 * 7;
+    grip(p, y - 37); p.lookY = line2 - 1;
+    front(p, (b, f) => {
+      rect(b, 45, 19, 18, 28, 'W');
+      for (let i = 0; i < 4; i++) rect(b, 47, 23 + i * 7, 10 + ((i * 5) % 5), 1, 'N');
+      // what is small on the page is big behind the glass
+      lens(b, f.cx + 17, y + 3, x, y, 'W', () => {
+        rect(b, x - 4, y - 3, 9, 2, 'N'); rect(b, x - 5, y + 1, 7, 2, 'N');
+      });
+    });
   } },
   { id: 'ticklist', label: 'Ticking off a list', run(p, t) {
     aside(p);

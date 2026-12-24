@@ -1,15 +1,19 @@
 // Scenes while `cargo search` runs.
 
-import { GROUND, set, rect, art, line } from '../../../sprite.js';
-import { frame, wave, part, front, happy, aside, grip, disc, spark, dots } from '../../kit.js';
-import { GLASS } from '../../props.js';
+import { GROUND, set, rect, line } from '../../../sprite.js';
+import { frame, part, front, steps, happy, aside, grip, disc, spark, dots } from '../../kit.js';
+import { lens } from '../../props.js';
 
 export default [
-  { id: 'sweeping', label: 'Searching with a magnifier', run(p, t) {
-    const sweep = wave(t, 2400, 1);
-    p.lookX = sweep; p.dx = sweep * 6;
-    p.clawL.y = -2; p.clawL.x = 4;
-    front(p, (b, f) => art(b, GLASS, f.cx - 9 + sweep * 3, f.top + 1));
+  { id: 'sweeping', label: 'Following a trail with a magnifying glass', run(p, t) {
+    const u = part(t, 4200);
+    p.dx = -11 + Math.floor(u * 6); steps(p, t, 200);
+    p.bob = 1; p.lookX = 1; p.lookY = 1; p.mouth = 'flat'; grip(p, -3);
+    front(p, (b, f) => {
+      const x = f.cx + 28;
+      for (let i = 0; i < 6; i++) rect(b, 37 + i * 5, GROUND - 1 - (i % 2) * 2, 2, 1, 'T'); // footprints
+      lens(b, f.cx + 17, f.top + 3, x, GROUND - 7, 'B', () => { rect(b, x - 3, GROUND - 8, 3, 3, 'T'); rect(b, x + 1, GROUND - 6, 3, 3, 'T'); });
+    });
   } },
   { id: 'spyglass', label: 'Looking through a spyglass', run(p, t) {
     const left = frame(t, 1800) === 1;
@@ -32,7 +36,7 @@ export default [
       const x = u < 0.5 ? 51 : 47;
       const y = u < 0.5 ? GROUND - 5 : f.top - 3;
       line(b, f.cx + 14, f.top + 3, x, y, 'C'); rect(b, x - 1, y, 5, 4, 'N');
-      for (let i = 0; i < 9; i++) rect(b, 56 - i, GROUND - 1 - Math.floor(i / 2), 1 + i, 1, 'C');
+      for (let i = 0; i < 9; i++) rect(b, 56 - i, GROUND - 1 - Math.floor(i / 2), 1 + i, 1, i % 3 ? 'T' : 'C');
       if (u >= 0.5) dots(b, 8, ['C', 'T'], (i) => [x + 3 + i, y - 4 + i * (u - 0.5) * 6]);
     });
   } },

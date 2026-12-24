@@ -1,7 +1,7 @@
 // Scenes while `rustc` runs.
 
 import { GROUND, set, rect, text, art, line } from '../../../sprite.js';
-import { frame, wave, part, front, happy, aside, grip, busy, disc, dots } from '../../kit.js';
+import { frame, wave, part, front, happy, aside, grip, busy, disc, dots, clamp01 } from '../../kit.js';
 import { GOLD } from '../../props.js';
 
 const ANVIL = ['NNNNNNNNN.', '.NNNNNNN..', '...DDD....', '...DDD....', '.DDDDDDD..'];
@@ -46,11 +46,16 @@ export default [
     busy(p, t, 160); p.clawL.hidden = true; p.clawR.x = -1; p.lookX = 1; p.dx = -10; p.mouth = 'tongue';
     front(p, (b) => {
       rect(b, 47, GROUND - 5, 16, 2, 'N'); rect(b, 53, GROUND - 3, 4, 3, 'D');
-      const tall = 5 + Math.floor(part(t, 3200) * 11);
+      // from a lump to a vase with neck and rim
+      const u = clamp01(part(t, 3600) * 1.25);
+      const tall = 4 + Math.round(u * 11);
       for (let y = 0; y < tall; y++) {
-        const half = 3 + Math.round(Math.sin((y / tall) * Math.PI * 1.6) * 3);
-        rect(b, 55 - half, GROUND - 6 - y, half * 2, 1, 'C');
-        set(b, 55 - half + ((y + Math.floor(t / 80)) % (half * 2)), GROUND - 6 - y, 'T');
+        const v = y / (tall - 1);
+        const vase = v > 0.92 ? 4 : v > 0.7 ? 2 : 3 + Math.sin(v * 4.2) * 3;
+        const half = Math.round(6 * (1 - v * 0.6) * (1 - u) + vase * u);
+        rect(b, 55 - half, GROUND - 6 - y, half * 2, 1, 'T');
+        rect(b, 55 - half + ((y + Math.floor(t / 70)) % (half * 2)), GROUND - 6 - y, 1, 1, 'C'); // it spins
+        set(b, 54 + half, GROUND - 6 - y, 'N');
       }
     });
   } },

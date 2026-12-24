@@ -465,8 +465,11 @@ export class Brain {
       return pose;
     }
     const body = this.#body;
-    // at large sizes the top of the picture is outside the box: keep the progress bar inside
-    pose.hudY = Math.max(0, Math.ceil((48 * body.scale + body.lift - body.floor) / body.scale));
+    pose.seen = {
+      left: Math.max(0, Math.ceil(W / 2 - body.x / body.scale)),
+      right: Math.min(W, Math.floor(W / 2 + (body.width - body.x) / body.scale)),
+      top: Math.max(0, Math.ceil(GROUND + (body.lift - body.floor) / body.scale)),
+    };
     if (this.mode === 'fly') {
       const room = Math.min(body.lift, body.ceiling - body.lift) > 12 * body.scale;
       this.anim.run(pose, t, { vx: body.vx, vy: body.vy, room, sliding: body.lift === 0 && body.vy === 0 });

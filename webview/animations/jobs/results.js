@@ -1,8 +1,8 @@
 // How he takes the outcome of a command.
 
 import { W, GROUND, set, rect } from '../../sprite.js';
-import { frame, front, happy, claws } from '../kit.js';
-import { hud, jobLabel } from './hud.js';
+import { frame, front, happy, grip, claws } from '../kit.js';
+import { hud } from './hud.js';
 
 export const RESULTS = {
   ok: { id: 'result-ok', label: 'Success', ms: 3800, run(p, t) {
@@ -23,16 +23,21 @@ export const RESULTS = {
     });
   } },
   stopped: { id: 'result-stopped', label: 'Stopped', ms: 2400, run(p, t) {
-    p.mouth = 'flat'; p.lookY = t > 800 ? -1 : 0;
-    p.clawL.y = t < 1400 ? -3 : 0; p.clawR.y = t < 1400 ? -3 : 0;
+    // holds up a stop sign
+    p.mouth = 'flat'; p.lookX = 1; grip(p, t < 200 ? -1 : -4);
+    front(p, (b, f) => {
+      const y = f.top - (t < 200 ? 7 : 10);
+      rect(b, f.cx + 16, y + 4, 1, 9, 'N');
+      for (const [x, w] of [[2, 5], [1, 7], [0, 9]]) rect(b, f.cx + 12 + x, y - 4 + x, w, 9 - x * 2, 'R');
+      rect(b, f.cx + 13, y - 1, 7, 2, 'W');
+    });
   } },
 };
 
 export function result(job) {
   const base = RESULTS[job.state] || RESULTS.stopped;
-  const color = job.state === 'ok' ? 'G' : job.state === 'fail' ? 'R' : 'N';
   return { ...base, run(p, t) {
     base.run(p, t);
-    hud(p, t, { label: jobLabel(job), fraction: 1, color });
+    hud(p, t, job);
   } };
 }

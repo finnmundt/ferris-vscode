@@ -1,14 +1,13 @@
 // Pixel art used by more than one file. Props used once stay next to their animation.
 
 import { art, rect, set, line, GROUND } from '../sprite.js';
-import { dots, wave } from './kit.js';
+import { disc, dots, wave } from './kit.js';
 
 export const NOTE = ['..VV', '..V.', '..V.', 'VVV.', 'VV..'];
 export const HEART = ['RR.RR', 'RPRRR', 'RRRRR', '.RRR.', '..R..'];
 export const ZED = ['BBBB', '..B.', '.B..', 'BBBB'];
 export const GEAR = ['..N.N..', '.NNNNN.', 'NNDDDNN', '.ND.DN.', 'NNDDDNN', '.NNNNN.', '..N.N..'];
 export const GOLD = ['..Y.Y..', '.YYYYY.', 'YYDDDYY', '.YD.DY.', 'YYDDDYY', '.YYYYY.', '..Y.Y..'];
-export const GLASS = ['.NNN.', 'NBBWN', 'NBBBN', 'NBBBN', '.NNN.', '....C', '.....C'];
 export const CRATE = ['CCCCCCCC', 'CTCCCCTC', 'CCTCCTCC', 'CCCTTCCC', 'CCTCCTCC', 'CCCCCCCC'];
 export const SMALL = ['CCCCC', 'CTCTC', 'CCTCC', 'CTCTC', 'CCCCC'];
 export const FLASK = ['.WWW.', '..W..', '..W..', '.WGW.', 'WGGGW', 'WWWWW'];
@@ -18,6 +17,14 @@ export const SPECS = ['DDDDD..DDDDD', 'D...DDDD...D', 'D...D..D...D', 'DDDDD..DD
 /** A little blue crab. */
 export const BABY = ['B.B...B.B', 'BBB...BBB', '.B.BBB.B.', '..BWBWB..', '..BBBBB..', '...BBB...', '..V.V.V..'];
 const ROCKET = ['...R...', '..WWW..', '..WBW..', '..WWW..', '..WWW..', '.RWWWR.', 'RR.W.RR'];
+
+/** A magnifying glass held in the claw at (x, y), its middle at (lx, ly). `show()` paints what is behind it. */
+export function lens(b, x, y, lx, ly, color, show) {
+  line(b, x, y, lx - 3, ly + 3, 'C'); line(b, x, y + 1, lx - 3, ly + 4, 'C');
+  disc(b, lx, ly, 6, color === 'W' ? 'D' : 'N');
+  disc(b, lx, ly, 5, color);
+  show();
+}
 
 /** A pole with a waving flag; (x, y) is its top. */
 export function flag(b, x, y, t, color) {

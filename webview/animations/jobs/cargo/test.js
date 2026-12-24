@@ -30,15 +30,16 @@ export default [
   } },
   { id: 'microscope', label: 'Looking through a microscope', run(p, t) {
     aside(p, 9); p.lookY = 1;
-    p.eyes = t % 2200 > 1700 ? 'star' : 'open';
-    grip(p, 4 + frame(t, 300));
+    const found = t % 2200 > 1500;
+    p.eyes = found ? 'star' : 'open'; if (found) p.mouth = 'open';
+    grip(p, 2 + frame(t, 300));
     front(p, (b) => {
-      rect(b, 48, GROUND - 2, 14, 2, 'D');
-      line(b, 58, GROUND - 3, 58, 30, 'N'); line(b, 59, GROUND - 3, 59, 30, 'N');
-      line(b, 57, 30, 49, 36, 'N'); line(b, 57, 29, 49, 35, 'N'); line(b, 58, 28, 51, 34, 'N');
-      rect(b, 46, 36, 5, 2, 'D');
-      rect(b, 46, 42, 12, 1, 'B');
-      dots(b, 3, ['G', 'P', 'Y'], (i) => [48 + i * 3 + wave(t + i * 200, 600, 1), 41]);
+      rect(b, 46, GROUND - 2, 16, 2, 'N'); rect(b, 57, 27, 3, 19, 'N'); rect(b, 54, 27, 4, 3, 'N'); // stand
+      rect(b, 47, 20, 6, 2, 'D'); rect(b, 48, 22, 4, 2, 'N'); rect(b, 47, 24, 6, 11, 'W'); rect(b, 48, 35, 4, 3, 'N'); // tube
+      rect(b, 45, 41, 13, 2, 'D'); rect(b, 46, 40, 8, 1, 'B'); // table and slide
+      dots(b, 3, ['G', 'G', 'P'], (i) => [48 + i + wave(t + i * 200, 600, 1), 39]);
+      rect(b, 49, 43, 2, 3, 'Y'); // lamp
+      disc(b, 61, 37, 1, 'D');
     });
   } },
   { id: 'loadtest', label: 'Loading weights on a beam', run(p, t) {

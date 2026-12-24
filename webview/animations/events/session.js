@@ -1,7 +1,7 @@
 // You step away, come back, or have been at it for a long time. Triggered by lib/triggers/session.js.
 
-import { art, line } from '../../sprite.js';
-import { frame, wave, front, happy, bothClaws } from '../kit.js';
+import { art, line, rect } from '../../sprite.js';
+import { frame, wave, front, happy, bothClaws, disc, squash, back } from '../kit.js';
 import { ZED } from '../props.js';
 
 export default [
@@ -19,10 +19,20 @@ export default [
     else { happy(p); p.clawR.y = -8; p.clawR.x = wave(t, 300, 2); }
   } },
   { id: 'takeBreak', label: 'Suggesting a stretch', ms: 4000, say: 'time to stretch!', polite: true, run(p, t) {
-    const up = frame(t, 1000) === 1;
-    p.eyes = up ? 'closed' : 'happy'; p.mouth = up ? 'open' : 'smile';
-    bothClaws(p, up ? 3 : -2, up ? -10 : -1, true);
-    p.dy = up ? -2 : 0; p.bob = up ? 0 : 2;
-    if (up) front(p, (b, f) => { for (const side of [-1, 1]) line(b, f.cx - 0.5 + side * 20.5, f.top - 6, f.cx - 0.5 + side * 22.5, f.top - 11, 'W'); });
+    if (t < 1300) {
+      // an hour is over: the clock rings
+      p.eyes = 'wide'; p.lookY = -1; p.mouth = 'open';
+      return front(p, (b, f) => {
+        const x = f.cx + frame(t, 80);
+        disc(b, x, f.top - 10, 6, 'N'); disc(b, x, f.top - 10, 5, 'W');
+        rect(b, x, f.top - 14, 1, 5, 'E'); rect(b, x, f.top - 10, 3, 1, 'E');
+        for (const side of [-1, 1]) { disc(b, x + side * 5, f.top - 17, 1, 'R'); line(b, f.cx + side * 10, f.top - 13, f.cx + side * 13, f.top - 15, 'Y'); }
+      });
+    }
+    // up on his toes, and down again
+    const up = Math.sin(((t - 1300) / 1350) * Math.PI) ** 2;
+    squash(p, up > 0.3 ? -0.25 * up : 0.1);
+    p.eyes = up > 0.3 ? 'closed' : 'happy'; p.mouth = up > 0.3 ? 'open' : 'smile';
+    bothClaws(p, 3 * up, -2 - 8 * up, true);
   } },
 ];

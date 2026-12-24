@@ -27,13 +27,14 @@ export default [
   } },
   { id: 'eraser', label: 'Rubbing it out', run(p, t) {
     aside(p);
-    const rub = wave(t, 260, 3);
+    const rub = wave(t, 260, 2);
     const gone = part(t, 3000);
-    grip(p, -1 + Math.round(gone * 5)); p.mouth = 'tongue';
+    const left = 15 - Math.floor(gone * 16);
+    const y = Math.min(GROUND - 4, GROUND - 16 + left);
+    p.clawR.x = -3 - rub; grip(p, y - 37); p.mouth = 'tongue';
     front(p, (b) => {
-      const left = 14 - Math.floor(gone * 15);
-      rect(b, 47, GROUND - 14, 14, left, 'B');
-      rect(b, 49 + rub, GROUND - 17 + left, 9, 3, 'P');
+      rect(b, 49, GROUND - 15, 13, left, 'G');
+      rect(b, 45 + rub, y - 2, 6, 5, 'B'); rect(b, 51 + rub, y - 2, 7, 5, 'P'); rect(b, 50 + rub, y - 2, 1, 5, 'W');
       dots(b, 10, ['P', 'N'], (i) => [46 + ((i * 7 + t / 50) % 17), GROUND - 1 - (i % 3)]);
     });
   } },

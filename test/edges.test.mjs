@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { hud, jobLabel } from '../webview/animations/jobs/hud.js';
-import { compose, defaultPose, textWidth, W } from '../webview/sprite.js';
+import { jobLabel } from '../webview/animations/jobs/hud.js';
+import { textWidth, W } from '../webview/sprite.js';
 import { CATALOG, job } from '../dev/catalog.mjs';
 
 // Something enters or leaves here, so it has to cross the edge.
@@ -76,12 +76,10 @@ test('nothing is cut off at the edges unless it enters or leaves', async () => {
 test('the progress bar fits, however many crates there are', () => {
   for (const { kind } of CATALOG.filter((a) => a.id.includes('/')).map(({ id }) => ({ kind: id.split('/')[0] }))) {
     for (const [done, total] of [[0, 1], [99, 100], [1000, 1200], [12345, 67890]]) {
-      const label = jobLabel(job(kind, { done, total }));
-      assert.ok(textWidth(label) + 4 <= W, label);
-      const pose = defaultPose();
-      pose.gone = true;
-      hud(pose, 0, { label, fraction: done / total });
-      assert.ok(compose(pose).some(Boolean));
+      for (const room of [W, 60]) {
+        const label = jobLabel(job(kind, { done, total }), room);
+        assert.ok(textWidth(label) + 4 <= room, label);
+      }
     }
     for (const state of ['ok', 'fail', 'stopped']) {
       const label = jobLabel(job(kind, { state, passed: 12345, failed: 12345 }));
