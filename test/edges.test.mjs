@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { jobLabel } from '../webview/animations/jobs/hud.js';
 import { textWidth, W } from '../webview/sprite.js';
 import { CATALOG, job } from '../dev/catalog.mjs';
@@ -45,7 +46,7 @@ async function instrumented() {
   assert.ok(source.includes(line), 'set() looks different now');
   writeFileSync(file, source.replace(line, `${line}  globalThis.drawn?.(x, y, color);\n`));
   try {
-    const load = (path) => import(join(dir, path));
+    const load = (path) => import(pathToFileURL(join(dir, path)));
     return { ...(await load('webview/sprite.js')), ...(await load('dev/catalog.mjs')), ...(await load('webview/animations/index.js')) };
   } finally {
     rmSync(dir, { recursive: true });

@@ -25,7 +25,8 @@ test('the commands named as triggers are recognised', () => {
 
 test('docs/ is up to date (if not: npm run docs)', () => {
   const made = overview();
-  assert.deepEqual(readdirSync(docs, { recursive: true }).filter((file) => /\.\w+$/.test(file)).sort(), [...made.keys()].sort());
+  const files = readdirSync(docs, { recursive: true }).map((file) => file.replaceAll('\\', '/')).filter((file) => /\.\w+$/.test(file));
+  assert.deepEqual(files.sort(), [...made.keys()].sort());
   // the compressed bytes may differ from one Node version to the next, the pixels may not
   const pixels = (png) => inflateSync(png.subarray(41, -16));
   for (const [name, content] of made) {

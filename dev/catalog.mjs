@@ -26,4 +26,4 @@ export const length = (anim) => (Number.isFinite(anim.ms) ? anim.ms : 6000);
 
 const root = new URL('../webview/animations/', import.meta.url);
 /** All files with animations, relative to webview/animations/. */
-export const FILES = readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.js') && !/index|kit|props|crew|scenery|hud/.test(f)).sort();
+export const FILES = readdirSync(root, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('.js') && !/index|kit|props|crew|scenery|hud/.test(f)).sort();
