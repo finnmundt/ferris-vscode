@@ -4,7 +4,7 @@ import { rect } from '../../sprite.js';
 import { frame, wave, clamp01, arc, front, happy, claws } from '../kit.js';
 
 export default [
-  { id: 'gadget', label: 'Testing a propeller cap', ms: 3600, polite: true, run(p, t) {
+  { id: 'gadget', label: 'Testing a propeller cap', ms: 3600, run(p, t) {
     const on = t > 700;
     const flying = t > 1300;
     if (!on) { p.clawR.x = 8; p.clawR.y = -9; p.clawR.open = false; p.lookY = -1; }

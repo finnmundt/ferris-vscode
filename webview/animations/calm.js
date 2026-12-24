@@ -12,7 +12,7 @@ const CLOTH = ['.BWBWB.', 'BWBWBWB', 'WBWBWBW', '.WBWBW.'];
 const CONCH = ['..PPPP..', '.PTTTTP.', 'PTPPPPTP', 'PTPTTPTP', 'PTPPTPTP', 'PTTTTPTP', '.PPPPTP.', 'WWWWWWP.'];
 
 /** Slow breathing and the odd blink: the base under every calm animation. */
-export function breathe(p, t) {
+function breathe(p, t) {
   p.bob = frame(t, 1200);
   p.clawL.y = frame(t + 480, 1200);
   p.clawR.y = frame(t + 480, 1200);
@@ -155,7 +155,7 @@ export default [
     if (here === 1) { p.eyes = 'crossed'; p.mouth = 'none'; } else p.lookY = -1;
     front(p, (b, f) => {
       const [x, y] = [f.cx + Math.round((1 - here) * 14), f.top + 6 - Math.round((1 - here) * 16)];
-      const flap = here < 1 ? frame(t, 60) : t % 1800 > 1500;
+      const flap = here < 1 ? frame(t, 240) : t % 1800 > 1500;
       rect(b, x - 1, y, 3, 2, 'E');
       for (const side of [-2, 1]) rect(b, x + side, y - 1 - flap, 2, 1, 'W');
     });
@@ -165,7 +165,7 @@ export default [
     const off = ramp(t, 7000, 7800);
     if (off === 1) return;
     if (down < 1) p.lookY = -1; else p.lookY = t > 5200 ? -1 : 0;
-    if (off) { p.dx = frame(t, 200) ? 1 : -1; p.clawL.x = p.clawR.x = 1; }
+    if (off) { p.dx = frame(t, 240) ? 1 : -1; p.clawL.x = p.clawR.x = 1; }
     front(p, (b, f) => {
       const x = down < 1 ? 32 - 3 + wave(down * 2500, 1250, 9) * (1 - down) : f.cx - 3 + off * 14;
       art(b, LEAF, x, 6 + down * (f.top - 8) + off * 16, { flip: down < 1 && Math.floor(down * 4) % 2 === 1 });

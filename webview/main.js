@@ -64,9 +64,11 @@ function update() {
   cancelAnimationFrame(frame);
   if (document.hidden || !body.width || !body.height) return;
   const now = clock();
+  const moved = last !== null;
   brain.gentle = document.body.classList.contains('vscode-reduce-motion');
-  brain.step(now, last === null ? 0 : Math.min((now - last) / 1000, 0.05));
+  brain.step(now, moved ? Math.min((now - last) / 1000, 0.05) : 0);
   last = null;
+  if (moved && !brain.moving && brain.mode === 'anim') spot = body.x / body.width; // he has made room for a prop
   if (brain.mode === 'gone') return stage.hide();
 
   const at = pictureAt(now);

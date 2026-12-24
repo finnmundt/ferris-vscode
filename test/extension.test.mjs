@@ -16,7 +16,7 @@ const event = () => {
 const namespace = (own = {}) => new Proxy(own, { get: (target, name) => (target[name] ??= /^on(Did|Will)/.test(name) ? event() : undefined) });
 
 /** Starts the extension with an open terminal and a visible view. */
-function start({ stored = {}, settings = {} } = {}) {
+function start({ stored = {}, settings = {}, git } = {}) {
   const terminal = { creationOptions: {} };
   const commands = {};
   const executed = [];
@@ -29,7 +29,7 @@ function start({ stored = {}, settings = {} } = {}) {
     problems: [],
     tasks: namespace(),
     debug: namespace({ registerDebugAdapterTrackerFactory: () => ({ dispose() {} }) }),
-    extensions: namespace({ getExtension: () => undefined }),
+    extensions: namespace({ getExtension: () => git && { isActive: true, exports: { enabled: true, getAPI: () => ({ repositories: [git], onDidOpenRepository: event() }) } } }),
     commands: { registerCommand: (name, run) => (commands[name] = run), executeCommand: async (name) => executed.push(name) },
     Uri: { joinPath: (...parts) => parts.join('/') },
     DiagnosticSeverity: { Error: 0 }, ColorThemeKind: { Light: 1, HighContrastLight: 4 }, ConfigurationTarget: { Global: 1 },
@@ -73,6 +73,16 @@ function start({ stored = {}, settings = {} } = {}) {
       return execution;
     },
   };
+}
+/** With an open Git repository; change `git.state`, then fire `watch`. */
+function withGit() {
+  const watch = event();
+  const git = {
+    commitDate: new Date(0),
+    state: { HEAD: { name: 'main', commit: 'a', upstream: {}, ahead: 0, behind: 0 }, mergeChanges: [], onDidChange: watch },
+    getCommit: async () => ({ parents: [], commitDate: git.commitDate }),
+  };
+  return { ...start({ git }), git, watch };
 }
 const settle = async () => { for (let i = 0; i < 20; i++) await null; };
 const events = (messages) => messages.filter((m) => m.type === 'event').map((m) => m.id);
@@ -122,14 +132,40 @@ test('cargo run is followed until the program starts, and not a line further', a
   const execution = run('cargo run');
   await settle();
   await execution.print('    Building [=>   ] 1/40: a\r');
-  await execution.print('    Building [===> ] 39/40: b\r'); // too soon after the last update
+  await execution.print('    Building [===> ] 39/40: b\r'); // sent a little later, not to flood the page
   mock.timers.tick(200);
   await execution.print('     Running `target/debug/demo`\r\n');
   await execution.print('test result: ok. 3 passed; 0 failed\r\n');
   execution.end(0);
   assert.deepEqual(news().map(({ job }) => [job.state, job.phase, job.done, job.passed]), [
-    ['running', '', 0, 0], ['running', '', 1, 0], ['running', 'running', 39, 0], ['ok', 'running', 39, 0],
+    ['running', '', 0, 0], ['running', '', 1, 0], ['running', '', 39, 0], ['running', 'running', 39, 0], ['ok', 'running', 39, 0],
   ]);
+});
+
+test('the last progress before a silence arrives too', async () => {
+  const { run, news } = start();
+  const execution = run('cargo build');
+  await settle();
+  await execution.print(' Downloaded serde v1.0\n');
+  await execution.print('   Compiling serde v1.0\n    Building [>   ] 0/2: serde\r');
+  news();
+  mock.timers.tick(150);
+  assert.deepEqual(news().map(({ job }) => [job.phase, job.total]), [['', 2]]);
+  await execution.print('    Building [=>  ] 1/2: demo\r');
+  execution.end(0);
+  mock.timers.tick(1000);
+  assert.deepEqual(news().map(({ job }) => job.state), ['running', 'ok'], 'nothing follows the end');
+});
+
+test('a program started by another cargo command is not read either', async () => {
+  const { run, news } = start();
+  const execution = run('cargo watch -x run');
+  await settle();
+  await execution.print("[Running 'cargo run']\n    Building [=>  ] 1/2: demo\r\n     Running `target/debug/demo`\n");
+  assert.equal(news().at(-1).job.phase, 'running');
+  await execution.print('test result: ok. 3 passed; 0 failed\n');
+  mock.timers.tick(1000);
+  assert.deepEqual(news(), []);
 });
 
 test('only output that may contain cargo progress is read', async () => {
@@ -179,6 +215,23 @@ test('a page that is rebuilt hears about running commands and what it missed', (
   const [state, ...rest] = news();
   assert.deepEqual(state.jobs.map((job) => job.kind), ['build']);
   assert.deepEqual(events(rest), ['created']);
+});
+
+test('after a pull he hauls the rope, also without a fetch before', async () => {
+  const { watch, git, news } = withGit();
+  await settle();
+  const pull = async (madeAgo) => {
+    git.commitDate = new Date(Date.now() - madeAgo);
+    git.state.HEAD = { ...git.state.HEAD, commit: `${git.state.HEAD.commit}+` };
+    watch.fire();
+    await settle();
+    mock.timers.tick(20000);
+    return events(news());
+  };
+  mock.timers.tick(5000);
+  news();
+  assert.deepEqual(await pull(3600000), ['pull']);
+  assert.deepEqual(await pull(2000), [], 'committed and pushed at once');
 });
 
 test('the same thing twice in a row is reported once', () => {

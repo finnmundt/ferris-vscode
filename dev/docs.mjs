@@ -27,8 +27,9 @@ const PRIORITIES = `## What goes first
 - **You** can pick him up at any time, and a click gets its answer unless he is in the air. If a command is still
   running afterwards, he goes back to its scene.
 - **Commands** interrupt everything else as soon as they start, even the answer to a click. If you are holding him or he
-  is in the air, they wait until he has landed. When several are running, he acts out the newest. He leaves Git, npm,
-  tasks and programs started by \`cargo run\` alone after 12 seconds, until they end.
+  is in the air, they wait until he has landed. When several are running, he acts out the newest. After 12
+  seconds without news he turns away from Git, npm, tasks and programs started by cargo, after a minute from cargo
+  itself. He comes back when there is progress.
 - **Outcomes** interrupt him as soon as a command is over. They only wait for him to land, to stop being dizzy or to
   finish the outcome before. Even a command that is over at once gets a scene of 4 seconds, or 1.5 for Git, npm and
   tasks. \`git commit\` and \`git push\` have neither scene nor outcome, only a reaction when they succeed.

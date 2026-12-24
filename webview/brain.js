@@ -17,7 +17,9 @@ const MIN_SCENE = 4000; // even an instant command gets long enough to watch the
 const BRIEF = new Set(['git', 'npm', 'task']); // everyday commands get a shorter scene and verdict
 const MIN_BRIEF = 1500;
 const BRIEF_VERDICT = 2000;
-const SETTLE = 12000; // a server or a program that runs longer than this is left alone until it ends
+// A command he has heard nothing new of for this long is left alone until it gets further or ends:
+const SETTLE = 12000; // a server, or a program started by cargo ...
+const SETTLE_CARGO = 60000; // ... and cargo itself, which may be busy with one big crate
 const STALE = 20000; // a reaction that had to wait longer than this is dropped
 const LEAVING = 700;
 const SPEAKING = 2600;
@@ -201,11 +203,12 @@ export class Brain {
         if (this.anim === job.shown) this.#next(now);
       }
     } else if (!job) {
-      const fresh = { ...update };
+      const fresh = { ...update, newsAt: now };
       this.#jobs.set(update.id, fresh);
       if (fresh.state === 'running' && (this.mode === 'anim' || this.mode === 'walk')) this.#act(fresh, now);
     } else {
-      if (update.phase === 'running' && job.phase !== 'running') job.runsSince = now;
+      job.newsAt = now;
+      if (update.phase !== 'running') job.settled = false;
       Object.assign(job, update); // the scene reads its progress from here
       return job.state !== 'running' || this.anim === job.shown;
     }
@@ -392,11 +395,12 @@ export class Brain {
     return Math.min(this.since + this.anim.ms, this.#settleDue(), this.#verdictDue());
   }
 
-  /** When he has seen enough of a command that may run for hours. */
+  /** When he has seen enough of a command without news: it may run for hours. */
   #settleDue() {
     const job = this.#acted;
     if (job?.state !== 'running' || this.anim !== job.shown) return Infinity;
-    return Math.max(this.since, BRIEF.has(job.kind) ? 0 : job.runsSince ?? Infinity) + SETTLE;
+    const patience = BRIEF.has(job.kind) || job.phase === 'running' ? SETTLE : SETTLE_CARGO;
+    return Math.max(this.since, job.newsAt) + patience;
   }
 
   /** When the first verdict is due. */

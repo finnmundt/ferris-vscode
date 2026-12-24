@@ -26,7 +26,7 @@ One rule: installing the `.vsix` is the only step a user ever takes. Never patch
       brain.js                    what he does next
       body.js                     where he is: walking, flying, bouncing off the walls
       shake.js                    tells shaking from carrying
-      mouse.js  stage.js          input and output, the only files that touch the page
+      mouse.js  stage.js          pointer in, picture and bubble out
       sprite.js                   the crab, palette, drawing primitives, pixel font
       animations/
         index.js                  registry; the only import used outside this folder
@@ -58,7 +58,7 @@ his middle. Idles get a new picture every 240 ms at most (`every`), so give what
 
 **New reaction:** add the animation to `animations/events/<group>.js` and `emit('<id>', seconds)` to
 `lib/triggers/<group>.js`. A new group also goes into both `index.js` files. 4 seconds at most. Flags: `polite`
-(only interrupts calm idling, otherwise skipped), `stay` (replaces idling until an animation with `ends` plays).
+(only interrupts calm idling, otherwise skipped; goes into `lib/held.js` too), `stay` (replaces idling until an animation with `ends` plays).
 
 **New command tool:** recognise it in `lib/parse.js`, add `animations/jobs/<tool>.js`, list it in `jobs/index.js` and
 in `VERBS` in `jobs/hud.js`. Short everyday tools go into `BRIEF` in `brain.js`.

@@ -264,6 +264,35 @@ test('a program started by cargo run gets a while before he turns to other thing
   assert.notEqual(log.at(-1).group, 'scene');
 });
 
+test('a view rebuilt while a program runs does not keep him busy with it', async () => {
+  page = await openPage();
+  page.state({ jobs: [job('run', { phase: 'running' })] });
+  page.advance(3000);
+  log = [];
+  page.advance(20000);
+  assert.notEqual(log.at(-1).group, 'scene');
+  happened('commit');
+  page.advance(12000);
+  assert.deepEqual(ids('event'), ['commit']);
+});
+
+test('he turns away from a command that is silent for a minute, and back when it gets further', async () => {
+  await open({}, { roam: false });
+  run({ total: 90, done: 1 });
+  page.advance(50000);
+  run({ total: 90, done: 2 });
+  page.advance(59000);
+  assert.equal(log.at(-1).group, 'scene');
+  page.advance(2000);
+  assert.notEqual(log.at(-1).group, 'scene');
+  run({ total: 90, done: 3 });
+  page.advance(20000);
+  assert.equal(log.at(-1).group, 'scene');
+  run({ state: 'ok' });
+  page.advance(1000);
+  assert.deepEqual(ids('result'), ['result-ok']);
+});
+
 test('a reaction that waited too long is dropped', async () => {
   await open();
   run({ kind: 'check' });
@@ -425,6 +454,39 @@ test('carried around he stays inside the box, and he can be caught in the air', 
   page.mouse('pointermove', falling.x + 10, falling.ground - 20);
   page.advance(20);
   assert.ok(Math.abs(page.at(2).x - falling.x - 10) < 3, 'without a jump');
+});
+
+test('a second finger changes nothing', async () => {
+  await open();
+  page.mouse('pointerdown', 210, 480);
+  page.mouse('pointermove', 210, 300);
+  const second = { pointerId: 2 };
+  page.mouse('pointerdown', 200, 300, second);
+  page.mouse('pointermove', 150, 250, second);
+  page.mouse('pointerup', 150, 250, second);
+  page.mouse('pointermove', 210, 290);
+  page.advance(20);
+  const { x, ground } = page.at(2);
+  assert.ok(x === 210 && ground < 496, 'still held by the first');
+  page.mouse('pointerup', 210, 290);
+  page.advance(3000);
+  assert.equal(page.at(2).ground, 496);
+});
+
+test('making the box a little wider does not make him jump, also when he made room for a prop', async () => {
+  for (const variant of [0, 1, 2, 3, 4]) {
+    await open({ saved: { spot: 0.95 } }, { roam: false });
+    const wall = page.at(2).x;
+    for (let id = 1; id <= variant + 1; id++) {
+      run({ id });
+      page.advance(5000);
+      if (id <= variant) run({ id, state: 'gone' });
+    }
+    const before = page.at(2).x;
+    assert.ok(before <= wall);
+    page.resize(303, 500);
+    assert.ok(Math.abs(page.at(2).x - before) <= 4, `${before} to ${page.at(2).x}`);
+  }
 });
 
 test('he is let go when the pointer gets lost', async () => {

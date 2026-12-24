@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { jobLabel } from '../webview/animations/jobs/hud.js';
+import { EVENTS } from '../webview/animations/index.js';
 import { job as newJob } from './page.mjs';
 
 const require = createRequire(import.meta.url);
@@ -18,6 +19,9 @@ test('git commits, pushes, conflicts and branch switches are told apart', () => 
   assert.deepEqual(changes(at({ upstream: false }), at()), ['push']);
   assert.deepEqual(changes(at({ behind: 1 }), at({ commit: 'b' })), ['pull']);
   assert.deepEqual(changes(at({ ahead: 1, behind: 1 }), at({ commit: 'b', ahead: 2 })), ['pull'], 'with a merge commit');
+  assert.deepEqual(changes(at(), at({ commit: 'b', age: 3600000 })), ['pull'], 'without a fetch before');
+  assert.deepEqual(changes(at(), at({ commit: 'b', age: 1000 })), [], 'committed and pushed at once');
+  assert.deepEqual(changes(at({ ahead: 1 }), at({ commit: 'b', ahead: 1, age: 3600000 })), [], 'amended');
   assert.deepEqual(changes(at(), at({ branch: 'topic', commit: 'b' })), ['branch']);
   assert.deepEqual(changes(at(), at({ conflicts: 2 })), ['conflict']);
   assert.deepEqual(changes(at({ conflicts: 2 }), at({ conflicts: 1 })), []);
@@ -97,6 +101,24 @@ test('reactions missed while he was hidden are kept briefly', () => {
   for (const id of ['push', 'errors', 'push', 'branch', 'created']) held.add({ id });
   assert.deepEqual(held.take().map((m) => m.id), ['push', 'branch', 'created']);
   assert.deepEqual(held.take(), []);
+});
+
+test('what is kept while he is hidden leaves out the polite reactions', () => {
+  const { createHeld, FLEETING } = require('../lib/held.js');
+  assert.deepEqual([...FLEETING].sort(), Object.values(EVENTS).filter((e) => e.polite).map((e) => e.id).sort());
+  const held = createHeld();
+  for (const id of ['commit', ...FLEETING]) held.add({ id });
+  assert.deepEqual(held.take().map((m) => m.id), ['commit']);
+});
+
+test('no output and no command line keeps the parser busy', () => {
+  const size = 200000;
+  const outputs = ['\u2028', ' ', '\t', '\x1b[', '\x1b]', 'Building [', 'Running `', 'Compiling ', '\r'].map((part) => part.repeat(size / part.length));
+  const lines = ['A=1 ', 'sudo ', '-c ', ';', ' '].map((part) => part.repeat(size / part.length));
+  const started = performance.now();
+  for (const output of outputs) for (const end of ['', '\n']) progressReader(newJob('build'))(output + end);
+  for (const line of lines) for (const program of ['', 'cargo ']) parseCommand(program + line);
+  assert.ok(performance.now() - started < 1000, `${performance.now() - started} ms`);
 });
 
 test('exit codes', () => {

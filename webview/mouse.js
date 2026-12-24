@@ -35,7 +35,7 @@ export function listenToMouse(hit, body, brain, clock, changed) {
   }
 
   hit.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || press) return; // a second finger changes nothing
     hit.setPointerCapture(e.pointerId);
     press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: clock(), held: false, trail: [] };
     if (brain.mode !== 'fly' || !brain.present) return;

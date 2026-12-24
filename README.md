@@ -12,10 +12,10 @@ more room to fly.
 
 - **30 calm idles** and a slow stroll now and then.
 - **70 specials**, one every 1 to 5 minutes: a drum solo, a snowman, an abduction by UFO.
-- **100 scenes for Rust commands.** `cargo build`, `run`, `test`, `check`, `clippy`, `clean`, `new`, `init`, `add`,
-  `remove`, `update`, `doc`, `fmt`, `publish`, `install`, `bench`, `fix`, `search`, plus `rustc` and `rustup`, have five
-  each. `git`, `npm` (also `npx`, `pnpm`, `yarn`) and VS Code tasks have one each. All end in a cheer, a rain cloud or
-  a stop sign. Terminal commands need VS Code's
+- **100 scenes for Rust commands.** `cargo build`, `run`, `test`, `check`, `clippy`, `clean`, `new`, `add`, `remove`,
+  `update`, `doc`, `fmt`, `publish`, `install`, `bench`, `fix`, `search`, any other `cargo` command, `rustc` and
+  `rustup` have five each. `git`, `npm` (also `npx`, `pnpm`, `yarn`) and VS Code tasks have one each. All end in a
+  cheer, a rain cloud or a stop sign, except `git commit` and `git push`, which have a reaction instead. Terminal commands need VS Code's
   [shell integration](https://code.visualstudio.com/docs/terminal/shell-integration), which works by itself in bash,
   fish, zsh and PowerShell, but not in the Windows Command Prompt.
 - **31 reactions** to what happens in VS Code.
@@ -42,14 +42,15 @@ more room to fly.
 | work for an hour without a break | suggests a stretch |
 | finish a hundred successful `cargo build`s | gets a trophy |
 
-He is only on screen while the Explorer is. Reactions from the last two minutes play when you switch back. In remote
-windows (SSH, WSL, containers), the Git reactions only follow a commit or push typed in the terminal.
+He is only on screen while the Explorer is. Reactions from the last two minutes play when you switch back, except
+small ones like the nod. In remote windows (SSH, WSL, containers), the Git reactions only follow a commit or push typed
+in the terminal.
 
 ## Playing with him
 
 | Do this | He does this |
 | --- | --- |
-| Click | Reacts, in one of 30 ways |
+| Click | Reacts, in one of 29 ways |
 | Double-click | Spins |
 | Click five times quickly | Gets dizzy |
 | Drag | Dangles from the pointer |
@@ -72,11 +73,13 @@ If your system asks for reduced motion, he stays in one place and changes his pi
 Ferris makes no network requests and has no telemetry. To react to you he looks at:
 
 - the commands you run in the terminal, to pick a scene. From `cargo` he also reads the output, for the progress bar
-  and the test results. When `cargo run` says that it is running your program, he stops reading. From `npm`, `npx`,
-  `pnpm` and `yarn` he reads the output for up to 30 seconds, or longer if cargo is building in there.
+  and the test results. He stops when cargo says that it is running your program, which it does not say with `--quiet`,
+  otherwise when the whole command line is done. From `npm`, `npx`, `pnpm` and `yarn` he reads the output for up to 30
+  seconds, or longer if cargo is building in there.
 - text as you type or paste it, for the risky Rust words and big pastes above, and the names of files you open.
 - the state of Git, the Problems panel, the colour theme and the list of extensions.
 - the messages of the debugger, only to see whether it has stopped at a breakpoint.
+- when tasks start and end, when you move the cursor, and whether the window is active, to know if you are there.
 
 None of that is stored. What he keeps, in VS Code's own storage on your machine: how many of your `cargo build`s
 succeeded, that he has introduced himself, where he stood, and when his next special is due.
