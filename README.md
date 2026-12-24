@@ -15,7 +15,8 @@ more room to fly.
 - **100 scenes for Rust commands.** `cargo build`, `run`, `test`, `check`, `clippy`, `clean`, `new`, `add`, `remove`,
   `update`, `doc`, `fmt`, `publish`, `install`, `bench`, `fix`, `search`, any other `cargo` command, `rustc` and
   `rustup` have five each. `git`, `npm` (also `npx`, `pnpm`, `yarn`) and VS Code tasks have one each. All end in a
-  cheer, a rain cloud or a stop sign, except `git commit` and `git push`, which have a reaction instead. Terminal commands need VS Code's
+  cheer, a rain cloud or a stop sign, except `git commit` and `git push`, which have a reaction instead.
+  Terminal commands need VS Code's
   [shell integration](https://code.visualstudio.com/docs/terminal/shell-integration), which works by itself in bash,
   fish, zsh and PowerShell, but not in the Windows Command Prompt.
 - **31 reactions** to what happens in VS Code.
