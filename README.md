@@ -84,6 +84,11 @@ succeeded, that he has introduced himself, where he stood, and when his next spe
 He never runs anything from your project, so he also lives in Restricted Mode. What VS Code turns off there, such as
 Git, sets off no reactions.
 
+## Installing
+
+Search for **Ferris: Pixel Pet** in the Extensions view, that is all. To build him yourself instead, run `npm ci` and
+`npm run package`, then choose *Install from VSIX...* in the menu of the Extensions view.
+
 ## Contributing
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains the layout and how to add an animation.

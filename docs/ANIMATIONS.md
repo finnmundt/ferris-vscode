@@ -15,16 +15,18 @@ This page is made by `npm run docs`. Change the animations or [dev/descriptions.
 
 ## What goes first
 
-- **You** come before everything. Picking him up interrupts whatever he is doing, and so does a click, except while he
-  is in the air. If a command is still running afterwards, he goes back to its scene.
-- **Commands** start at once, whatever he is doing. If he is in the air, they wait until he has landed. When several are
-  running, he acts out the newest. He leaves Git, npm, tasks and programs started by `cargo run` alone after 12
-  seconds, until they end.
-- **Outcomes** follow as soon as a command is over. They only wait for him to land, to stop being dizzy or to finish
-  the outcome before. Even a command that is over at once gets a scene of 4 seconds, or 1.5 for Git, npm and tasks.
-- **Reactions** interrupt idles, walks and specials. Otherwise the last three of them wait for up to 20 seconds.
-  The polite ones only interrupt idles and walks, and never wait: `breakpointSet`, `takeBreak`, `nod`, `multicursor`, `openManifest`, `openReadme`, `secrets`, `gadget`.
-- **Specials** and walks begin when an idle is over, and **idles** fill the time that is left.
+- **You** can pick him up at any time, and a click gets its answer unless he is in the air. If a command is still
+  running afterwards, he goes back to its scene.
+- **Commands** interrupt everything else as soon as they start, even the answer to a click. If you are holding him or he
+  is in the air, they wait until he has landed. When several are running, he acts out the newest. He leaves Git, npm,
+  tasks and programs started by `cargo run` alone after 12 seconds, until they end.
+- **Outcomes** interrupt him as soon as a command is over. They only wait for him to land, to stop being dizzy or to
+  finish the outcome before. Even a command that is over at once gets a scene of 4 seconds, or 1.5 for Git, npm and
+  tasks. `git commit` and `git push` have neither scene nor outcome, only a reaction when they succeed.
+- **Reactions** interrupt idles, walks and specials, but not while he is off the ground. Otherwise the last three of them
+  wait for up to 20 seconds. The polite ones only interrupt idles and walks, and never wait:
+  `breakpointSet`, `takeBreak`, `nod`, `multicursor`, `openManifest`, `openReadme`, `secrets`, `gadget`.
+- **Specials** and walks begin when their time has come and he has finished what he was doing. **Idles** fill the rest.
 
 While you are away, he dozes instead of idling. While VS Code is in the background, he sits still, without specials and
 walks, but still acts out commands.
@@ -72,18 +74,18 @@ walks, but still acts out commands.
 | ![Cheering with pompoms](animations/cheer.png) | **Cheering with pompoms**<br>`cheer` | Jumps and shakes two golden pompoms. | Every 1 to 5 minutes, or Do a Trick in the menu | 4 s | [special/moves.js](../webview/animations/special/moves.js) |
 | ![Dancing](animations/dance.png) | **Dancing**<br>`dance` | Dances from side to side to purple notes. | Every 1 to 5 minutes, or Do a Trick in the menu | 4 s | [special/moves.js](../webview/animations/special/moves.js) |
 | ![Jumping in puddles](animations/hop.png) | **Jumping in puddles**<br>`hop` | Jumps into a puddle, higher and with a bigger splash each time. | Every 1 to 5 minutes, or Do a Trick in the menu | 4.2 s | [special/moves.js](../webview/animations/special/moves.js) |
-| ![Backflip for the jury](animations/backflip.png) | **Backflip for the jury**<br>`backflip` | Does a backflip and gets a 10, a 9 and a 10 from the jury. | Every 1 to 5 minutes, or Do a Trick in the menu | 4.6 s | [special/moves.js](../webview/animations/special/moves.js) |
+| ![Backflip for the jury](animations/backflip.png) | **Backflip for the jury**<br>`backflip` | Does a double backflip and gets a 10, a 9 and a 10 from the jury. | Every 1 to 5 minutes, or Do a Trick in the menu | 4.6 s | [special/moves.js](../webview/animations/special/moves.js) |
 | ![Cartwheels](animations/cartwheel.png) | **Cartwheels**<br>`cartwheel` | Turns cartwheels across the box and back. | Every 1 to 5 minutes, or Do a Trick in the menu | 5 s | [special/moves.js](../webview/animations/special/moves.js) |
-| ![Sleeping](animations/sleep.png) | **Sleeping**<br>`sleep` | Lies down and snores. | Every 1 to 5 minutes, or Take a Nap in the menu | 7 s | [special/daily.js](../webview/animations/special/daily.js) |
+| ![Sleeping](animations/sleep.png) | **Sleeping**<br>`sleep` | Lies down and snores. | Every 1 to 5 minutes, or Do a Trick or Take a Nap in the menu | 7 s, as a nap 60 s | [special/daily.js](../webview/animations/special/daily.js) |
 | ![Yawning in a bee](animations/yawn.png) | **Yawning in a bee**<br>`yawn` | Yawns so wide that a bee flies in, and lets it out again. | Every 1 to 5 minutes, or Do a Trick in the menu | 5 s | [special/daily.js](../webview/animations/special/daily.js) |
 | ![A feather and a sneeze](animations/sneeze.png) | **A feather and a sneeze**<br>`sneeze` | Is tickled by a feather, sneezes himself backwards and needs a tissue. | Every 1 to 5 minutes, or Do a Trick in the menu | 4.6 s | [special/daily.js](../webview/animations/special/daily.js) |
-| ![One coffee too many](animations/coffee.png) | **One coffee too many**<br>`coffee` | Drinks one cup after another until he shakes and sees sparks. | Every 1 to 5 minutes, or Do a Trick in the menu | 5.6 s | [special/daily.js](../webview/animations/special/daily.js) |
+| ![One coffee too many](animations/coffee.png) | **One coffee too many**<br>`coffee` | Sips his coffee again and again until he shakes and sees sparks. | Every 1 to 5 minutes, or Do a Trick in the menu | 5.6 s | [special/daily.js](../webview/animations/special/daily.js) |
 | ![Pizza slice](animations/pizza.png) | **Pizza slice**<br>`pizza` | Eats a slice of pizza bite by bite. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/daily.js](../webview/animations/special/daily.js) |
 | ![Losing the ice cream](animations/icecream.png) | **Losing the ice cream**<br>`icecream` | Watches his ice cream fall off the cone, sheds a tear and eats the cone. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.2 s | [special/daily.js](../webview/animations/special/daily.js) |
 | ![Taking a call](animations/phone.png) | **Taking a call**<br>`phone` | Walks up and down with a red telephone and talks with his free claw. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/daily.js](../webview/animations/special/daily.js) |
 | ![You got mail](animations/mail.png) | **You got mail**<br>`mail` | Catches a letter from above and finds a heart in it. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/daily.js](../webview/animations/special/daily.js) |
 | ![Sweeping the floor](animations/sweep.png) | **Sweeping the floor**<br>`sweep` | Sweeps the floor from one side of the box to the other. | Every 1 to 5 minutes, or Do a Trick in the menu | 8 s | [special/daily.js](../webview/animations/special/daily.js) |
-| ![Waiting for ages](animations/hourglass.png) | **Waiting for ages**<br>`hourglass` | Waits for an hourglass so long that he grows a beard. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/daily.js](../webview/animations/special/daily.js) |
+| ![Waiting for ages](animations/hourglass.png) | **Waiting for ages**<br>`hourglass` | Watches an hourglass for so long that he grows a beard. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/daily.js](../webview/animations/special/daily.js) |
 | ![Hugging a rusty gear](animations/love.png) | **Hugging a rusty gear**<br>`love` | Hugs a rusty gear, with hearts in his eyes. | Every 1 to 5 minutes, or Do a Trick in the menu | 4 s | [special/rust.js](../webview/animations/special/rust.js) |
 | ![Typing until it smokes](animations/typing.png) | **Typing until it smokes**<br>`typing` | Types faster and faster until his laptop is on fire. | Every 1 to 5 minutes, or Do a Trick in the menu | 5.6 s | [special/rust.js](../webview/animations/special/rust.js) |
 | ![A book with a dragon in it](animations/book.png) | **A book with a dragon in it**<br>`book` | Reads until a dragon rises from the pages and breathes fire at him. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.2 s | [special/rust.js](../webview/animations/special/rust.js) |
@@ -119,7 +121,7 @@ walks, but still acts out commands.
 | ![A tiny visitor](animations/babycrab.png) | **A tiny visitor**<br>`babycrab` | Gets a visit from a tiny blue crab and likes it at once. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/outdoors.js](../webview/animations/special/outdoors.js) |
 | ![Floating with a balloon](animations/balloon.png) | **Floating with a balloon**<br>`balloon` | Is carried off by a balloon and set down again. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/sky.js](../webview/animations/special/sky.js) |
 | ![Jetpack flight](animations/jetpack.png) | **Jetpack flight**<br>`jetpack` | Flies through the box with a jetpack. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/sky.js](../webview/animations/special/sky.js) |
-| ![Parachute jump](animations/parachute.png) | **Parachute jump**<br>`parachute` | Jumps from the top of the box and sails down on a parachute. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.6 s | [special/sky.js](../webview/animations/special/sky.js) |
+| ![Parachute jump](animations/parachute.png) | **Parachute jump**<br>`parachute` | Shoots up to the top of the box and sails down on a parachute. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.6 s | [special/sky.js](../webview/animations/special/sky.js) |
 | ![Trampoline](animations/trampoline.png) | **Trampoline**<br>`trampoline` | Bounces on a trampoline, a little higher each time. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/sky.js](../webview/animations/special/sky.js) |
 | ![Fireworks](animations/fireworks.png) | **Fireworks**<br>`fireworks` | Watches fireworks and cheers. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/sky.js](../webview/animations/special/sky.js) |
 | ![Paper plane chase](animations/paperplane.png) | **Paper plane chase**<br>`paperplane` | Throws a paper plane and runs after it. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/sky.js](../webview/animations/special/sky.js) |
@@ -149,7 +151,7 @@ walks, but still acts out commands.
 | ![Pinching back](animations/pinch.png) | **Pinching back**<br>`pinch` | Snaps both claws at you. | A click | 1.4 s | [clicks.js](../webview/animations/clicks.js) |
 | ![Spinning](animations/spin.png) | **Spinning**<br>`spin` | Turns a somersault. | A double-click | 0.9 s | [clicks.js](../webview/animations/clicks.js) |
 | ![Introducing himself](animations/greet.png) | **Introducing himself**<br>`greet` | Waves with one claw and points at himself with the other. | A click, or Say Hi in the menu | 2 s | [clicks.js](../webview/animations/clicks.js) |
-| ![Bashful](animations/bashful.png) | **Bashful**<br>`bashful` | Hides his red cheeks behind his claws. | A click | 1.6 s | [clicks.js](../webview/animations/clicks.js) |
+| ![Bashful](animations/bashful.png) | **Bashful**<br>`bashful` | Blushes, closes his eyes and holds his claws to his face. | A click | 1.6 s | [clicks.js](../webview/animations/clicks.js) |
 | ![Taking a bow](animations/bow.png) | **Taking a bow**<br>`bow` | Takes off his bowler hat and bows. | A click | 1.7 s | [clicks.js](../webview/animations/clicks.js) |
 | ![Saluting](animations/salute.png) | **Saluting**<br>`salute` | Salutes in a sailor cap. | A click | 1.4 s | [clicks.js](../webview/animations/clicks.js) |
 | ![Blowing a raspberry](animations/raspberry.png) | **Blowing a raspberry**<br>`raspberry` | Sticks his tongue out and spits. | A click | 1.4 s | [clicks.js](../webview/animations/clicks.js) |
@@ -195,7 +197,7 @@ walks, but still acts out commands.
 | ![Suggesting a stretch](animations/takeBreak.png) | **Suggesting a stretch**<br>`takeBreak` | Has an alarm clock ring over his head, then stretches. | An hour of work without a break | 4 s | [events/session.js](../webview/animations/events/session.js) |
 | ![Nodding at a save](animations/nod.png) | **Nodding at a save**<br>`nod` | Nods once. | Saving with the keyboard or menu | 0.9 s | [events/editing.js](../webview/animations/events/editing.js) |
 | ![Wary of risky code](animations/riskyWord.png) | **Wary of risky code**<br>`riskyWord` | Sweats and holds up a warning sign. | Typing `unsafe`, `.unwrap()` or `todo!()` in Rust | 2.6 s | [events/editing.js](../webview/animations/events/editing.js) |
-| ![Buried in paper](animations/paste.png) | **Buried in paper**<br>`paste` | Is buried under falling paper and crawls out. | 30 or more new lines at once | 3.2 s | [events/editing.js](../webview/animations/events/editing.js) |
+| ![Buried in paper](animations/paste.png) | **Buried in paper**<br>`paste` | Is buried under falling paper until it slides away. | 30 or more new lines at once | 3.2 s | [events/editing.js](../webview/animations/events/editing.js) |
 | ![Rewinding time](animations/undo.png) | **Rewinding time**<br>`undo` | Turns a clock backwards. | Undoing five times within eight seconds | 3 s | [events/editing.js](../webview/animations/events/editing.js) |
 | ![Fast-forward](animations/redo.png) | **Fast-forward**<br>`redo` | Runs ahead below a fast-forward sign. | Redoing five times within eight seconds | 2.6 s | [events/editing.js](../webview/animations/events/editing.js) |
 | ![One claw, many cursors](animations/multicursor.png) | **One claw, many cursors**<br>`multicursor` | Is copied by four tiny crabs, claw for claw. | Using three or more cursors | 3.2 s | [events/editing.js](../webview/animations/events/editing.js) |
@@ -218,9 +220,9 @@ walks, but still acts out commands.
 | --- | --- | --- | --- | --- | --- |
 | ![Hammering crates together](animations/build-hammering.png) | **Hammering crates together**<br>`build/hammering` | Hammers a stack of crates together while a gear turns. | `cargo build`, `cargo b` | while it runs | [jobs/cargo/build.js](../webview/animations/jobs/cargo/build.js) |
 | ![Laying bricks](animations/build-bricklaying.png) | **Laying bricks**<br>`build/bricklaying` | Lays bricks until the wall is up, then starts the next one. | `cargo build`, `cargo b` | while it runs | [jobs/cargo/build.js](../webview/animations/jobs/cargo/build.js) |
-| ![Working the crane](animations/build-crane.png) | **Working the crane**<br>`build/crane` | Pulls the lever of a crane that lifts a crate. | `cargo build`, `cargo b` | while it runs | [jobs/cargo/build.js](../webview/animations/jobs/cargo/build.js) |
+| ![Working the crane](animations/build-crane.png) | **Working the crane**<br>`build/crane` | Pulls the lever of a crane that moves a crate over and sets it down. | `cargo build`, `cargo b` | while it runs | [jobs/cargo/build.js](../webview/animations/jobs/cargo/build.js) |
 | ![Welding a frame](animations/build-welding.png) | **Welding a frame**<br>`build/welding` | Welds a frame behind a mask, with sparks flying. | `cargo build`, `cargo b` | while it runs | [jobs/cargo/build.js](../webview/animations/jobs/cargo/build.js) |
-| ![Running the conveyor belt](animations/build-conveyor.png) | **Running the conveyor belt**<br>`build/conveyor` | Feeds crates from a conveyor belt into a machine. | `cargo build`, `cargo b` | while it runs | [jobs/cargo/build.js](../webview/animations/jobs/cargo/build.js) |
+| ![Running the conveyor belt](animations/build-conveyor.png) | **Running the conveyor belt**<br>`build/conveyor` | Waves in crates on a conveyor belt, with a machine running behind him. | `cargo build`, `cargo b` | while it runs | [jobs/cargo/build.js](../webview/animations/jobs/cargo/build.js) |
 
 ### run
 
@@ -238,7 +240,7 @@ walks, but still acts out commands.
 | --- | --- | --- | --- | --- | --- |
 | ![Testing in the lab](animations/test-lab.png) | **Testing in the lab**<br>`test/lab` | Shakes a bubbling flask and holds his notes ready. | `cargo test`, `cargo t`, `cargo nextest` | while it runs | [jobs/cargo/test.js](../webview/animations/jobs/cargo/test.js) |
 | ![Throwing darts](animations/test-darts.png) | **Throwing darts**<br>`test/darts` | Throws darts at a target. | `cargo test`, `cargo t`, `cargo nextest` | while it runs | [jobs/cargo/test.js](../webview/animations/jobs/cargo/test.js) |
-| ![Looking through a microscope](animations/test-microscope.png) | **Looking through a microscope**<br>`test/microscope` | Moves a slide about under a microscope. | `cargo test`, `cargo t`, `cargo nextest` | while it runs | [jobs/cargo/test.js](../webview/animations/jobs/cargo/test.js) |
+| ![Looking through a microscope](animations/test-microscope.png) | **Looking through a microscope**<br>`test/microscope` | Watches something wriggle under a microscope and is thrilled. | `cargo test`, `cargo t`, `cargo nextest` | while it runs | [jobs/cargo/test.js](../webview/animations/jobs/cargo/test.js) |
 | ![Loading weights on a beam](animations/test-loadtest.png) | **Loading weights on a beam**<br>`test/loadtest` | Piles weights on a beam and watches it bend. | `cargo test`, `cargo t`, `cargo nextest` | while it runs | [jobs/cargo/test.js](../webview/animations/jobs/cargo/test.js) |
 | ![Waiting for green](animations/test-trafficlight.png) | **Waiting for green**<br>`test/trafficlight` | Waits at a red light and cheers when it turns green. | `cargo test`, `cargo t`, `cargo nextest` | while it runs | [jobs/cargo/test.js](../webview/animations/jobs/cargo/test.js) |
 
@@ -296,7 +298,7 @@ walks, but still acts out commands.
 
 | Picture | Title and ID | What he does | Trigger | Length | File |
 | --- | --- | --- | --- | --- | --- |
-| ![Tossing a crate away](animations/remove-toss.png) | **Tossing a crate away**<br>`remove/toss` | Throws a crate over his shoulder and out of the picture. | `cargo remove`, `cargo rm`, `cargo uninstall` | while it runs | [jobs/cargo/remove.js](../webview/animations/jobs/cargo/remove.js) |
+| ![Tossing a crate away](animations/remove-toss.png) | **Tossing a crate away**<br>`remove/toss` | Flings a crate out of the picture. | `cargo remove`, `cargo rm`, `cargo uninstall` | while it runs | [jobs/cargo/remove.js](../webview/animations/jobs/cargo/remove.js) |
 | ![Shredding paper](animations/remove-shredder.png) | **Shredding paper**<br>`remove/shredder` | Feeds a page into the shredder. | `cargo remove`, `cargo rm`, `cargo uninstall` | while it runs | [jobs/cargo/remove.js](../webview/animations/jobs/cargo/remove.js) |
 | ![Rubbing it out](animations/remove-eraser.png) | **Rubbing it out**<br>`remove/eraser` | Rubs out a green block with an eraser. | `cargo remove`, `cargo rm`, `cargo uninstall` | while it runs | [jobs/cargo/remove.js](../webview/animations/jobs/cargo/remove.js) |
 | ![Opening a trapdoor](animations/remove-trapdoor.png) | **Opening a trapdoor**<br>`remove/trapdoor` | Pulls a lever and drops a crate through a trapdoor. | `cargo remove`, `cargo rm`, `cargo uninstall` | while it runs | [jobs/cargo/remove.js](../webview/animations/jobs/cargo/remove.js) |
@@ -378,7 +380,7 @@ walks, but still acts out commands.
 | --- | --- | --- | --- | --- | --- |
 | ![Following a trail with a magnifying glass](animations/search-sweeping.png) | **Following a trail with a magnifying glass**<br>`search/sweeping` | Follows footprints with a magnifying glass. | `cargo search`, `cargo info`, `cargo tree` | while it runs | [jobs/cargo/search.js](../webview/animations/jobs/cargo/search.js) |
 | ![Looking through a spyglass](animations/search-spyglass.png) | **Looking through a spyglass**<br>`search/spyglass` | Searches the horizon through a spyglass. | `cargo search`, `cargo info`, `cargo tree` | while it runs | [jobs/cargo/search.js](../webview/animations/jobs/cargo/search.js) |
-| ![Digging for it](animations/search-shovel.png) | **Digging for it**<br>`search/shovel` | Shovels sand out of a hole. | `cargo search`, `cargo info`, `cargo tree` | while it runs | [jobs/cargo/search.js](../webview/animations/jobs/cargo/search.js) |
+| ![Digging for it](animations/search-shovel.png) | **Digging for it**<br>`search/shovel` | Digs in a heap of sand and throws it about. | `cargo search`, `cargo info`, `cargo tree` | while it runs | [jobs/cargo/search.js](../webview/animations/jobs/cargo/search.js) |
 | ![Flicking through a card index](animations/search-cardindex.png) | **Flicking through a card index**<br>`search/cardindex` | Goes through a drawer of cards one by one. | `cargo search`, `cargo info`, `cargo tree` | while it runs | [jobs/cargo/search.js](../webview/animations/jobs/cargo/search.js) |
 | ![Watching the radar](animations/search-radar.png) | **Watching the radar**<br>`search/radar` | Watches a radar and cheers when a dot shows up. | `cargo search`, `cargo info`, `cargo tree` | while it runs | [jobs/cargo/search.js](../webview/animations/jobs/cargo/search.js) |
 
@@ -424,11 +426,13 @@ walks, but still acts out commands.
 
 | Picture | Title and ID | What he does | Trigger | Length | File |
 | --- | --- | --- | --- | --- | --- |
-| ![Success](animations/result-ok.png) | **Success**<br>`result-ok` | Jumps for joy under confetti, with a green bar. | A command succeeds | 3.8 s | [jobs/results.js](../webview/animations/jobs/results.js) |
-| ![Failure](animations/result-fail.png) | **Failure**<br>`result-fail` | Hangs his claws under his own rain cloud, with a red bar. | A command fails | 4.6 s | [jobs/results.js](../webview/animations/jobs/results.js) |
-| ![Stopped](animations/result-stopped.png) | **Stopped**<br>`result-stopped` | Holds up a stop sign, with a grey bar. | A command is stopped, for example with Ctrl+C | 2.4 s | [jobs/results.js](../webview/animations/jobs/results.js) |
+| ![Success](animations/result-ok.png) | **Success**<br>`result-ok` | Jumps for joy under confetti, with a green bar. | A command succeeds | 3.8 s, 2 s for Git, npm and tasks | [jobs/results.js](../webview/animations/jobs/results.js) |
+| ![Failure](animations/result-fail.png) | **Failure**<br>`result-fail` | Hangs his claws under his own rain cloud, with a red bar. | A command fails | 4.6 s, 2 s for Git, npm and tasks | [jobs/results.js](../webview/animations/jobs/results.js) |
+| ![Stopped](animations/result-stopped.png) | **Stopped**<br>`result-stopped` | Holds up a stop sign, with a grey bar. | A command is stopped, for example with Ctrl+C | 2.4 s, 2 s for Git, npm and tasks | [jobs/results.js](../webview/animations/jobs/results.js) |
 
 ## Moving and resting
+
+When the first terminal opens, he drops in from above. When the last one closes, he waves and sinks into the ground.
 
 | Picture | Title and ID | What he does | Trigger | Length | File |
 | --- | --- | --- | --- | --- | --- |

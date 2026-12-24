@@ -1,7 +1,7 @@
 // Weather, nature and small visitors.
 
 import { W, GROUND, set, rect, art, line } from '../../sprite.js';
-import { frame, wave, clamp01, front, happy, aside, steps, flail, grip, claws, disc, dots } from '../kit.js';
+import { frame, wave, clamp01, front, happy, aside, steps, flail, grip, claws, disc, dots, ramp } from '../kit.js';
 import { BABY } from '../props.js';
 
 const UMBRELLA = ['.........D.........', '......RRRRRRR......', '...RRRWWRRRWWRRR...', '.RRRWWWRRRRRWWWRRR.', 'RRRWWWRRRRRRRWWWRRR', 'R..R..R..R..R..R..R'];
@@ -137,7 +137,7 @@ export default [
     front(p, (b, f) => {
       const tip = t > 6000 ? f.cx + 12 : f.cx + 24;
       line(b, f.cx + 16, f.top + 5, tip, t > 6000 ? f.top + 6 : GROUND - 7, 'C');
-      rect(b, tip - 1, t > 6000 ? f.top + 5 : GROUND - 9, 3, 3, toasted);
+      rect(b, tip - 1, t > 6000 ? f.top + 5 : GROUND - 9, 3 - Math.floor(ramp(t, 6000, 7600) * 3), 3, toasted);
       art(b, FIRE[frame(t, 160)], f.cx + 22, GROUND - 4);
     });
   } },

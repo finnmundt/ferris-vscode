@@ -11,11 +11,13 @@ const VASE = ['...VVVVVVVV...', '....VVVVVV....', '.....VVVV.....', '.....VVVV..
 export default [
   { id: 'wrench', label: 'Tightening a gear', run(p, t) {
     aside(p, 8);
-    const turn = frame(t, 280);
+    const done = part(t, 3400) > 0.65;
+    const turn = done || frame(t, 280);
     grip(p, turn ? 1 : -3); p.mouth = 'tongue';
+    if (done) happy(p);
     front(p, (b, f) => {
       rect(b, 46, 30, 15, 18, 'D'); rect(b, 48, 32, 11, 1, 'N');
-      art(b, turn ? GEAR : GOLD, 50, 35);
+      art(b, done ? GOLD : GEAR, 50, 35);
       // the jaws stay on the gear, the handle goes up and down with his claw
       const y = f.top + 5 + p.clawR.y;
       line(b, f.cx + 17, y, 49, 38, 'W'); line(b, f.cx + 17, y + 1, 49, 39, 'W');

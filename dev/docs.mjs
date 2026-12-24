@@ -24,22 +24,28 @@ const TRIGGERS = {
 const polite = CATALOG.filter(({ anim }) => anim.polite).map(({ id }) => id);
 const PRIORITIES = `## What goes first
 
-- **You** come before everything. Picking him up interrupts whatever he is doing, and so does a click, except while he
-  is in the air. If a command is still running afterwards, he goes back to its scene.
-- **Commands** start at once, whatever he is doing. If he is in the air, they wait until he has landed. When several are
-  running, he acts out the newest. He leaves Git, npm, tasks and programs started by \`cargo run\` alone after 12
-  seconds, until they end.
-- **Outcomes** follow as soon as a command is over. They only wait for him to land, to stop being dizzy or to finish
-  the outcome before. Even a command that is over at once gets a scene of 4 seconds, or 1.5 for Git, npm and tasks.
-- **Reactions** interrupt idles, walks and specials. Otherwise the last three of them wait for up to 20 seconds.
-  The polite ones only interrupt idles and walks, and never wait: ${polite.map((id) => `\`${id}\``).join(', ')}.
-- **Specials** and walks begin when an idle is over, and **idles** fill the time that is left.
+- **You** can pick him up at any time, and a click gets its answer unless he is in the air. If a command is still
+  running afterwards, he goes back to its scene.
+- **Commands** interrupt everything else as soon as they start, even the answer to a click. If you are holding him or he
+  is in the air, they wait until he has landed. When several are running, he acts out the newest. He leaves Git, npm,
+  tasks and programs started by \`cargo run\` alone after 12 seconds, until they end.
+- **Outcomes** interrupt him as soon as a command is over. They only wait for him to land, to stop being dizzy or to
+  finish the outcome before. Even a command that is over at once gets a scene of 4 seconds, or 1.5 for Git, npm and
+  tasks. \`git commit\` and \`git push\` have neither scene nor outcome, only a reaction when they succeed.
+- **Reactions** interrupt idles, walks and specials, but not while he is off the ground. Otherwise the last three of them
+  wait for up to 20 seconds. The polite ones only interrupt idles and walks, and never wait:
+  ${polite.map((id) => `\`${id}\``).join(', ')}.
+- **Specials** and walks begin when their time has come and he has finished what he was doing. **Idles** fill the rest.
 
 While you are away, he dozes instead of idling. While VS Code is in the background, he sits still, without specials and
 walks, but still acts out commands.`;
 
-/** How long the ones without an end of their own go on. */
-const LASTS = { walk: 'until he is there', dragged: 'while you hold him', shaken: 'while you shake him', flying: 'until he lands', dozing: 'until you are back' };
+/** Where the length is not simply that of the animation. */
+const OTHERS = 'for Git, npm and tasks';
+const LASTS = {
+  sleep: '7 s, as a nap 60 s', 'result-ok': `3.8 s, 2 s ${OTHERS}`, 'result-fail': `4.6 s, 2 s ${OTHERS}`, 'result-stopped': `2.4 s, 2 s ${OTHERS}`,
+  walk: 'until he is there', dragged: 'while you hold him', shaken: 'while you shake him', flying: 'until he lands', dozing: 'until you are back',
+};
 
 /** In which file each animation is. */
 const files = new Map();
@@ -77,7 +83,7 @@ function row(entry) {
   const { category, id, anim } = entry;
   const [, text, trigger] = DESCRIPTIONS[category][id];
   const usual = COMMANDS[id.includes('/') ? id.split('/')[0] : ''] || TRIGGERS[category];
-  const lasts = Number.isFinite(anim.ms) ? `${anim.ms / 1000} s` : LASTS[id] || 'while it runs';
+  const lasts = LASTS[id] || (Number.isFinite(anim.ms) ? `${anim.ms / 1000} s` : 'while it runs');
   const file = fileOf(entry);
   return `| ![${anim.label}](${nameOf(id)}) | **${anim.label}**<br>\`${id}\` | ${text} | ${trigger || usual} | ${lasts} | [${file}](../${FOLDER}${file}) |`;
 }
@@ -87,6 +93,7 @@ const HEAD = '| Picture | Title and ID | What he does | Trigger | Length | File 
 function section(category) {
   const list = CATALOG.filter((entry) => entry.category === category);
   const out = [`## ${TITLES[category]}`];
+  if (category === 'move') out.push('When the first terminal opens, he drops in from above. When the last one closes, he waves and sinks into the ground.');
   if (category !== 'rust') return [...out, `${HEAD}\n${list.map(row).join('\n')}`].join('\n\n');
   for (const kind of new Set(list.map(({ id }) => id.split('/')[0]))) {
     out.push(`### ${kind}`, `${HEAD}\n${list.filter(({ id }) => id.startsWith(`${kind}/`)).map(row).join('\n')}`);
