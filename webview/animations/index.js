@@ -10,6 +10,18 @@ import outdoors from './special/outdoors.js';
 import sky from './special/sky.js';
 import sport from './special/sport.js';
 import music from './special/music.js';
+import horror from './special/horror.js';
+import scifi from './special/scifi.js';
+import fantasy from './special/fantasy.js';
+import adventure from './special/adventure.js';
+import heroes from './special/heroes.js';
+import thriller from './special/thriller.js';
+import cinema from './special/cinema.js';
+import games from './special/games.js';
+import mascots from './special/mascots.js';
+import code from './special/code.js';
+import museum from './special/museum.js';
+import show from './special/show.js';
 import problems from './events/problems.js';
 import git from './events/git.js';
 import debug from './events/debug.js';
@@ -25,7 +37,7 @@ export { WALK, DRAGGED, SHAKEN, FLYING, LANDING, HARD_LANDING, DIZZY } from './m
 export { WORK, RESULTS, working, result } from './jobs/index.js';
 
 /** Shown every few minutes, out of the blue. */
-export const SPECIALS = [...moves, ...daily, ...rust, ...fun, ...outdoors, ...sky, ...sport, ...music];
+export const SPECIALS = [...moves, ...daily, ...rust, ...fun, ...outdoors, ...sky, ...sport, ...music, ...horror, ...scifi, ...fantasy, ...adventure, ...heroes, ...thriller, ...cinema, ...games, ...mascots, ...code, ...museum, ...show];
 
 /** Reactions to what you do in VS Code, by id. */
 export const EVENTS = Object.fromEntries(

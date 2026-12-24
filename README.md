@@ -4,14 +4,16 @@ Ferris the crab in 8-bit, living in a small box under your file explorer. He wal
 what you do: `cargo build` puts him at a crane with a progress bar, a push launches a rocket.
 
 He moves in when a terminal is open and leaves when the last one closes. Drag the Ferris section taller to give him
-more room to fly.
+more room to fly. In a small box he shrinks for the specials that would not fit, and grows back afterwards.
 
 ![Ferris working a crane, playing guitar, launching a rocket, meeting a UFO, throwing darts and growing a tree](docs/ferris.png)
 
 ## What he does
 
 - **30 calm idles** and a slow stroll now and then.
-- **70 specials**, one every 1 to 5 minutes: a drum solo, a snowman, an abduction by UFO.
+- **220 specials**, one every 1 to 5 minutes: a drum solo, a snowman, an abduction by UFO. Many nod to horror, science
+  fiction, fantasy, superheroes and other films, to games, paintings, memes and the mascots of other languages. Often he
+  brings friends.
 - **100 scenes for Rust commands.** `cargo build`, `run`, `test`, `check`, `clippy`, `clean`, `new`, `add`, `remove`,
   `update`, `doc`, `fmt`, `publish`, `install`, `bench`, `fix`, `search`, any other `cargo` command, `rustc` and
   `rustup` have five each. `git`, `npm` (also `npx`, `pnpm`, `yarn`) and VS Code tasks have one each. All end in a
@@ -20,6 +22,8 @@ more room to fly.
   [shell integration](https://code.visualstudio.com/docs/terminal/shell-integration), which works by itself in bash,
   fish, zsh and PowerShell, but not in the Windows Command Prompt.
 - **31 reactions** to what happens in VS Code.
+
+![A shark below Ferris, a rolling boulder, Ferris on a skyscraper, in a great wave, in a burning server room and in a group picture](docs/specials.png)
 
 [Pictures of every animation](docs/ANIMATIONS.md)
 
@@ -104,6 +108,14 @@ Ferris is the unofficial mascot of Rust, created by [Karen Rustad Tölva](https:
 waived all copyright and related rights to Ferris the Rustacean
 ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The pixel art and animations here were drawn for this
 extension, which is under the [MIT License](LICENSE).
+
+Two of his guests are drawn after somebody else's mascot. The Go gopher was designed by
+[Renee French](https://go.dev/blog/gopher) and is licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); here it is redrawn in pixels. The penguin is a nod to Tux by
+Larry Ewing, made with GIMP.
+
+The scenes that nod to films, series, games and pictures are drawn from scratch with crabs. They show no characters,
+logos or titles and have no connection to the owners of the originals.
 
 This is a fan project. It is not affiliated with or endorsed by the Rust Project or the Rust Foundation. Rust and
 Cargo are trademarks of the Rust Foundation.

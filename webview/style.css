@@ -26,6 +26,12 @@ body {
   image-rendering: pixelated;
 }
 
+/* A thin outline, or everything white would vanish on a light background. */
+.vscode-light #ferris,
+.vscode-high-contrast-light #ferris {
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 60%));
+}
+
 #hit {
   z-index: 3;
   cursor: grab;

@@ -106,7 +106,7 @@ function words(now) {
 
 // ---------- what comes in ----------
 
-function measure(size = body.scale) {
+function measure(size = body.size) {
   const wider = body.width !== window.innerWidth;
   body.resize(window.innerWidth, window.innerHeight, size);
   // standing, he keeps his place relative to the box; on the move he only has to stay inside

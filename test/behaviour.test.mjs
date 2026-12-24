@@ -638,3 +638,64 @@ test('the progress bar stays inside the box', async () => {
     }
   }
 });
+
+/** How big he is: css px per picture pixel. */
+const big = () => parseFloat(page.elements.ferris.style.width) / W;
+const special = (id) => {
+  brain.play(SPECIALS.find((a) => a.id === id), 1e12 + page.now());
+  happened(''); // wakes the page
+};
+
+test('a special that is too big for the box makes him smaller, only for as long as it lasts', async () => {
+  const endings = {
+    'its end': () => page.advance(9000),
+    'a command': () => run(),
+    'a click': () => { page.mouse('pointerdown', 85, 75); page.mouse('pointerup', 85, 75); },
+    'a reaction': () => happened('commit'),
+  };
+  for (const [name, end] of Object.entries(endings)) {
+    await open({ width: 170, height: 90 }, { roam: false });
+    assert.equal(big(), 2);
+    special('muncher');
+    page.advance(1000);
+    assert.ok(big() < 2 && big() >= 1, `${big()} in a low box`);
+    end();
+    page.advance(1000);
+    assert.equal(big(), 2, `after ${name}`);
+    assert.equal(page.at(2).ground, 86);
+  }
+});
+
+test('in a box with enough room he keeps his size', async () => {
+  await open({ width: 300, height: 400 }, { roam: false });
+  special('muncher');
+  page.advance(1000, () => assert.equal(big(), 2));
+});
+
+test('a new box or another size while he is smaller', async () => {
+  await open({ width: 170, height: 90 }, { roam: false });
+  special('muncher');
+  page.advance(1000);
+  page.resize(400, 300);
+  page.advance(1000);
+  assert.equal(big(), 2, 'there is room now');
+  page.resize(170, 90);
+  page.state({ roam: false, size: 5 });
+  page.advance(1000);
+  assert.ok(big() < 2, `${big()} in the low box again`);
+  page.resize(400, 300);
+  page.advance(9000);
+  assert.equal(big(), 5, 'the size he has been given meanwhile');
+});
+
+test('reduced motion: he is smaller at once, without growing or shrinking', async () => {
+  page = await openPage({ width: 170, height: 90 });
+  page.classes.add('vscode-reduce-motion');
+  page.state();
+  page.advance(100);
+  const sizes = new Set();
+  special('muncher');
+  page.advance(9000, () => sizes.add(big()));
+  assert.equal(sizes.size, 2, [...sizes].join());
+  assert.equal(page.wakes.frame, 0);
+});

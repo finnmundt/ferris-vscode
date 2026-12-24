@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.0
+
+- 150 new specials, 220 in all. Most nod to horror, science fiction, fantasy, adventure, superheroes, thrillers, film
+  classics, video games, paintings, memes or programming, many with more than one crab, some with the mascots of
+  other languages.
+- Specials that are too big for the box are shown smaller for as long as they last, instead of cut off. This goes for
+  the old ones too.
+- A thin outline in light themes, so that white parts can be seen.
+- The overview groups the specials by theme.
+
 ## 1.4.0
 
 The first public version. New since the private ones before it:

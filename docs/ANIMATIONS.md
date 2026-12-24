@@ -1,11 +1,11 @@
-# All 275 animations
+# All 425 animations
 
 This page is made by `npm run docs`. Change the animations or [dev/descriptions.mjs](../dev/descriptions.mjs) instead.
 
 | Category | Count | Trigger |
 | --- | --- | --- |
 | [Idles](#idles) | 30 | Nothing else is going on |
-| [Specials](#specials) | 70 | Every 1 to 5 minutes, or Do a Trick in the menu |
+| [Specials](#specials) | 220 | Every 1 to 5 minutes, or Do a Trick in the menu |
 | [Answers to a click](#answers-to-a-click) | 30 | A click |
 | [Reactions](#reactions) | 31 | Something happens in VS Code |
 | [Rust commands](#rust-commands) | 100 | A Rust command runs in the terminal |
@@ -69,6 +69,10 @@ walks, but still acts out commands.
 
 ## Specials
 
+Many of them nod to a film, a series, a game, a painting or a meme. See if you recognise them. If one is too big for the box, it is shown smaller for as long as it lasts.
+
+### Moves
+
 | Picture | Title and ID | What he does | Trigger | Length | File |
 | --- | --- | --- | --- | --- | --- |
 | ![Waving too hard](animations/wave.png) | **Waving too hard**<br>`wave` | Waves so hard that his claw flies off, circles him and clicks back into place. | Every 1 to 5 minutes, or Do a Trick in the menu | 4.4 s | [special/moves.js](../webview/animations/special/moves.js) |
@@ -77,6 +81,11 @@ walks, but still acts out commands.
 | ![Jumping in puddles](animations/hop.png) | **Jumping in puddles**<br>`hop` | Jumps into a puddle, higher and with a bigger splash each time. | Every 1 to 5 minutes, or Do a Trick in the menu | 4.2 s | [special/moves.js](../webview/animations/special/moves.js) |
 | ![Backflip for the jury](animations/backflip.png) | **Backflip for the jury**<br>`backflip` | Does a double backflip and gets a 10, a 9 and a 10 from the jury. | Every 1 to 5 minutes, or Do a Trick in the menu | 4.6 s | [special/moves.js](../webview/animations/special/moves.js) |
 | ![Cartwheels](animations/cartwheel.png) | **Cartwheels**<br>`cartwheel` | Turns cartwheels across the box and back. | Every 1 to 5 minutes, or Do a Trick in the menu | 5 s | [special/moves.js](../webview/animations/special/moves.js) |
+
+### Daily life
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
 | ![Sleeping](animations/sleep.png) | **Sleeping**<br>`sleep` | Lies down and snores. | Every 1 to 5 minutes, or Do a Trick or Take a Nap in the menu | 7 s, as a nap 60 s | [special/daily.js](../webview/animations/special/daily.js) |
 | ![Yawning in a bee](animations/yawn.png) | **Yawning in a bee**<br>`yawn` | Yawns so wide that a bee flies in, and lets it out again. | Every 1 to 5 minutes, or Do a Trick in the menu | 5 s | [special/daily.js](../webview/animations/special/daily.js) |
 | ![A feather and a sneeze](animations/sneeze.png) | **A feather and a sneeze**<br>`sneeze` | Is tickled by a feather, sneezes himself backwards and needs a tissue. | Every 1 to 5 minutes, or Do a Trick in the menu | 4.6 s | [special/daily.js](../webview/animations/special/daily.js) |
@@ -87,6 +96,11 @@ walks, but still acts out commands.
 | ![You got mail](animations/mail.png) | **You got mail**<br>`mail` | Catches a letter from above and finds a heart in it. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/daily.js](../webview/animations/special/daily.js) |
 | ![Sweeping the floor](animations/sweep.png) | **Sweeping the floor**<br>`sweep` | Sweeps the floor from one side of the box to the other. | Every 1 to 5 minutes, or Do a Trick in the menu | 8 s | [special/daily.js](../webview/animations/special/daily.js) |
 | ![Waiting for ages](animations/hourglass.png) | **Waiting for ages**<br>`hourglass` | Watches an hourglass for so long that he grows a beard. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/daily.js](../webview/animations/special/daily.js) |
+
+### Rust and code
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
 | ![Hugging a rusty gear](animations/love.png) | **Hugging a rusty gear**<br>`love` | Hugs a rusty gear, with hearts in his eyes. | Every 1 to 5 minutes, or Do a Trick in the menu | 4 s | [special/rust.js](../webview/animations/special/rust.js) |
 | ![Typing until it smokes](animations/typing.png) | **Typing until it smokes**<br>`typing` | Types faster and faster until his laptop is on fire. | Every 1 to 5 minutes, or Do a Trick in the menu | 5.6 s | [special/rust.js](../webview/animations/special/rust.js) |
 | ![A book with a dragon in it](animations/book.png) | **A book with a dragon in it**<br>`book` | Reads until a dragon rises from the pages and breathes fire at him. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.2 s | [special/rust.js](../webview/animations/special/rust.js) |
@@ -98,6 +112,11 @@ walks, but still acts out commands.
 | ![Casting a macro](animations/wizard.png) | **Casting a macro**<br>`wizard` | Points a wand at one crate and gets a whole pile. | Every 1 to 5 minutes, or Do a Trick in the menu | 5.2 s | [special/rust.js](../webview/animations/special/rust.js) |
 | ![Showing off a golden gear](animations/gear.png) | **Showing off a golden gear**<br>`gear` | Holds up a shining golden gear. | Every 1 to 5 minutes, or Do a Trick in the menu | 3.6 s | [special/rust.js](../webview/animations/special/rust.js) |
 | ![Feeling royal](animations/crown.png) | **Feeling royal**<br>`crown` | Stands on a red carpet with crown and cape while a tiny crab bows to him. | Every 1 to 5 minutes, or Do a Trick in the menu | 5 s | [special/rust.js](../webview/animations/special/rust.js) |
+
+### Fun and games
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
 | ![Blowing bubbles](animations/bubbles.png) | **Blowing bubbles**<br>`bubbles` | Blows soap bubbles that rise one after another. | Every 1 to 5 minutes, or Do a Trick in the menu | 4.5 s | [special/fun.js](../webview/animations/special/fun.js) |
 | ![Juggling crates](animations/juggle.png) | **Juggling crates**<br>`juggle` | Juggles three crates. | Every 1 to 5 minutes, or Do a Trick in the menu | 4.2 s | [special/fun.js](../webview/animations/special/fun.js) |
 | ![Hide and seek](animations/peek.png) | **Hide and seek**<br>`peek` | Hides below the floor, peeks out and jumps up. | Every 1 to 5 minutes, or Do a Trick in the menu | 4.2 s | [special/fun.js](../webview/animations/special/fun.js) |
@@ -108,6 +127,11 @@ walks, but still acts out commands.
 | ![Crab rave](animations/rave.png) | **Crab rave**<br>`rave` | Dances through coloured spotlights and changes colour with them. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/fun.js](../webview/animations/special/fun.js) |
 | ![Magnet mishap](animations/magnet.png) | **Magnet mishap**<br>`magnet` | Tries a magnet and has everything in the box stuck to it. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/fun.js](../webview/animations/special/fun.js) |
 | ![Yo-yo tricks](animations/yoyo.png) | **Yo-yo tricks**<br>`yoyo` | Lets a yo-yo go up and down, then swings it. | Every 1 to 5 minutes, or Do a Trick in the menu | 5.5 s | [special/fun.js](../webview/animations/special/fun.js) |
+
+### Outdoors
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
 | ![Rainy day](animations/umbrella.png) | **Rainy day**<br>`umbrella` | Waits for the rain to pass under a red umbrella. | Every 1 to 5 minutes, or Do a Trick in the menu | 5 s | [special/outdoors.js](../webview/animations/special/outdoors.js) |
 | ![Chasing a butterfly](animations/butterfly.png) | **Chasing a butterfly**<br>`butterfly` | Runs after a purple butterfly and never gets it. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/outdoors.js](../webview/animations/special/outdoors.js) |
 | ![Flying a kite](animations/kite.png) | **Flying a kite**<br>`kite` | Flies a kite and follows it back and forth. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/outdoors.js](../webview/animations/special/outdoors.js) |
@@ -120,6 +144,11 @@ walks, but still acts out commands.
 | ![Digging for treasure](animations/treasure.png) | **Digging for treasure**<br>`treasure` | Walks to the right spot, digs up a chest and holds up a gem. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/outdoors.js](../webview/animations/special/outdoors.js) |
 | ![A snail friend](animations/snail.png) | **A snail friend**<br>`snail` | Waves at a snail and goes some of the way with it. | Every 1 to 5 minutes, or Do a Trick in the menu | 8 s | [special/outdoors.js](../webview/animations/special/outdoors.js) |
 | ![A tiny visitor](animations/babycrab.png) | **A tiny visitor**<br>`babycrab` | Gets a visit from a tiny blue crab and likes it at once. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/outdoors.js](../webview/animations/special/outdoors.js) |
+
+### Up in the air
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
 | ![Floating with a balloon](animations/balloon.png) | **Floating with a balloon**<br>`balloon` | Is carried off by a balloon and set down again. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/sky.js](../webview/animations/special/sky.js) |
 | ![Jetpack flight](animations/jetpack.png) | **Jetpack flight**<br>`jetpack` | Flies through the box with a jetpack. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/sky.js](../webview/animations/special/sky.js) |
 | ![Parachute jump](animations/parachute.png) | **Parachute jump**<br>`parachute` | Shoots up to the top of the box and sails down on a parachute. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.6 s | [special/sky.js](../webview/animations/special/sky.js) |
@@ -129,6 +158,11 @@ walks, but still acts out commands.
 | ![Abducted!](animations/ufo.png) | **Abducted!**<br>`ufo` | Is pulled up by the beam of a UFO, which then lets him go. | Every 1 to 5 minutes, or Do a Trick in the menu | 8 s | [special/sky.js](../webview/animations/special/sky.js) |
 | ![Meditating](animations/levitate.png) | **Meditating**<br>`levitate` | Floats above the ground with his eyes closed, in a ring of lights. | Every 1 to 5 minutes, or Do a Trick in the menu | 8 s | [special/sky.js](../webview/animations/special/sky.js) |
 | ![Stargazing](animations/telescope.png) | **Stargazing**<br>`telescope` | Looks through a telescope and sees a shooting star. | Every 1 to 5 minutes, or Do a Trick in the menu | 8 s | [special/sky.js](../webview/animations/special/sky.js) |
+
+### Sport
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
 | ![Lifting weights](animations/weights.png) | **Lifting weights**<br>`weights` | Lifts a barbell over his head again and again. | Every 1 to 5 minutes, or Do a Trick in the menu | 4.2 s | [special/sport.js](../webview/animations/special/sport.js) |
 | ![Push-ups with a passenger](animations/pushups.png) | **Push-ups with a passenger**<br>`pushups` | Does push-ups with a tiny crab on his back, in the end with one claw. | Every 1 to 5 minutes, or Do a Trick in the menu | 5.6 s | [special/sport.js](../webview/animations/special/sport.js) |
 | ![Skateboarding](animations/skate.png) | **Skateboarding**<br>`skate` | Rides a skateboard to the other side and back, with a jump. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/sport.js](../webview/animations/special/sport.js) |
@@ -137,10 +171,225 @@ walks, but still acts out commands.
 | ![Shooting hoops](animations/basketball.png) | **Shooting hoops**<br>`basketball` | Bounces a basketball and throws it into the hoop. | Every 1 to 5 minutes, or Do a Trick in the menu | 5.6 s | [special/sport.js](../webview/animations/special/sport.js) |
 | ![Skipping rope](animations/jumprope.png) | **Skipping rope**<br>`jumprope` | Skips rope. | Every 1 to 5 minutes, or Do a Trick in the menu | 5.5 s | [special/sport.js](../webview/animations/special/sport.js) |
 | ![Boxing practice](animations/boxing.png) | **Boxing practice**<br>`boxing` | Hits a punching bag with red gloves. | Every 1 to 5 minutes, or Do a Trick in the menu | 5.5 s | [special/sport.js](../webview/animations/special/sport.js) |
+
+### Music and art
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
 | ![Listening to music](animations/headphones.png) | **Listening to music**<br>`headphones` | Bobs to the music in big headphones. | Every 1 to 5 minutes, or Do a Trick in the menu | 5.2 s | [special/music.js](../webview/animations/special/music.js) |
 | ![Drum solo](animations/drums.png) | **Drum solo**<br>`drums` | Plays a solo on two drums and a cymbal. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/music.js](../webview/animations/special/music.js) |
 | ![Playing guitar](animations/guitar.png) | **Playing guitar**<br>`guitar` | Plays a blue guitar and sings along. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/music.js](../webview/animations/special/music.js) |
 | ![Painting](animations/paint.png) | **Painting**<br>`paint` | Paints himself by the sea and is proud of it. | Every 1 to 5 minutes, or Do a Trick in the menu | 8 s | [special/music.js](../webview/animations/special/music.js) |
+
+### Horror
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
+| ![Something in the water](animations/shark.png) | **Something in the water**<br>`shark` | Paddles on the sea until something with a lot of teeth comes up below him. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/horror.js](../webview/animations/special/horror.js) |
+| ![A ghost out of the television](animations/tvghost.png) | **A ghost out of the television**<br>`tvghost` | Watches static on an old television until a long-haired ghost climbs out of it. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/horror.js](../webview/animations/special/horror.js) |
+| ![A shadow behind the curtain](animations/shower.png) | **A shadow behind the curtain**<br>`shower` | Casts a menacing shadow on a shower curtain, but only holds a back brush. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/horror.js](../webview/animations/special/horror.js) |
+| ![A balloon from the drain](animations/stormdrain.png) | **A balloon from the drain**<br>`stormdrain` | Follows his paper boat to a drain in the rain, where something grins at him and offers a red balloon. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/horror.js](../webview/animations/special/horror.js) |
+| ![Two at the end of the corridor](animations/twins.png) | **Two at the end of the corridor**<br>`twins` | Stands twice at the end of a hotel corridor, a little closer each time the lights go out. | Every 1 to 5 minutes, or Do a Trick in the menu | 5.5 s | [special/horror.js](../webview/animations/special/horror.js) |
+| ![An axe through the door](animations/axe.png) | **An axe through the door**<br>`axe` | Chops a hole into a door and looks through it with a wide grin. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.2 s | [special/horror.js](../webview/animations/special/horror.js) |
+| ![Rising from the coffin](animations/vampire.png) | **Rising from the coffin**<br>`vampire` | Rises from a coffin, spreads his cape and flies off to the moon as a bat. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/horror.js](../webview/animations/special/horror.js) |
+| ![Full moon](animations/werewolf.png) | **Full moon**<br>`werewolf` | Turns into a howling furry beast as soon as the full moon is out. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/horror.js](../webview/animations/special/horror.js) |
+| ![Dancing with the undead](animations/zombies.png) | **Dancing with the undead**<br>`zombies` | Dances on a graveyard at night with the crabs that have just come out of the ground. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/horror.js](../webview/animations/special/horror.js) |
+| ![More and more crows](animations/crows.png) | **More and more crows**<br>`crows` | Sits below two power lines on which more and more black birds gather. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/horror.js](../webview/animations/special/horror.js) |
+| ![It is alive!](animations/monster.png) | **It is alive!**<br>`monster` | Is woken by two bolts of lightning in a laboratory, green and with a flat head. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/horror.js](../webview/animations/special/horror.js) |
+
+### Science fiction
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
+| ![Duel with glowing swords](animations/glowswords.png) | **Duel with glowing swords**<br>`glowswords` | Crosses a blue glowing sword with the red one of a dark opponent. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![A bicycle across the moon](animations/moonbike.png) | **A bicycle across the moon**<br>`moonbike` | Cycles past the full moon with somebody small in the basket. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![Dodging in slow motion](animations/bullets.png) | **Dodging in slow motion**<br>`bullets` | Leans back in a long coat while bullets fly over him in slow motion. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![Seeing the code](animations/coderain.png) | **Seeing the code**<br>`coderain` | Puts on dark glasses, sees the green code everywhere and becomes part of it. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![Red or blue?](animations/pills.png) | **Red or blue?**<br>`pills` | Weighs up a blue and a red pill and takes the red one. | Every 1 to 5 minutes, or Do a Trick in the menu | 5.5 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![The black slab](animations/monolith.png) | **The black slab**<br>`monolith` | Gathers with others around a black slab until the sun rises exactly above it. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![From bone to spaceship](animations/bonecut.png) | **From bone to spaceship**<br>`bonecut` | Throws a bone into the air, and it turns into a spaceship. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![Three-legged invaders](animations/tripods.png) | **Three-legged invaders**<br>`tripods` | Meets a machine on three legs that sets a house on fire with its heat ray. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![A car through time](animations/timecar.png) | **A car through time**<br>`timecar` | Drives a silver car into a stroke of lightning at the clock tower and leaves only burning tracks. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![One last claw up](animations/moltenclaw.png) | **One last claw up**<br>`moltenclaw` | Goes down as a metal crab in molten steel, with one last claw up. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![Faster than light](animations/hyperspace.png) | **Faster than light**<br>`hyperspace` | Pulls a lever in the cockpit, and the stars turn into lines. | Every 1 to 5 minutes, or Do a Trick in the menu | 5.5 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![Beaming up](animations/beamup.png) | **Beaming up**<br>`beamup` | Dissolves into sparks with two of the crew and is put together again. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![What lives under the dunes](animations/sandworm.png) | **What lives under the dunes**<br>`sandworm` | Walks through the desert until a giant worm rises from the sand. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![At the edge of a black hole](animations/blackhole.png) | **At the edge of a black hole**<br>`blackhole` | Circles a black hole and its glowing ring in a tiny capsule. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![A shadow over the city](animations/mothership.png) | **A shadow over the city**<br>`mothership` | Runs through the city while a huge saucer fires its beam at it. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![Two suns go down](animations/twosuns.png) | **Two suns go down**<br>`twosuns` | Looks over the desert while two suns set. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![Inside a giant robot](animations/mech.png) | **Inside a giant robot**<br>`mech` | Steers a giant robot from its chest and punches with its red fists. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+| ![Race on the grid](animations/lightcycles.png) | **Race on the grid**<br>`lightcycles` | Races a blue rider on a grid, both leaving a wall behind them, and hits one. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/scifi.js](../webview/animations/special/scifi.js) |
+
+### Fantasy and fairy tales
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
+| ![The ring and the mountain of fire](animations/volcanoring.png) | **The ring and the mountain of fire**<br>`volcanoring` | Carries a golden ring up a volcano, drops it in and runs from what happens next. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/fantasy.js](../webview/animations/special/fantasy.js) |
+| ![Past the burning eye](animations/fieryeye.png) | **Past the burning eye**<br>`fieryeye` | Sneaks past a tower with a burning eye and lies flat whenever it looks at him. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/fantasy.js](../webview/animations/special/fantasy.js) |
+| ![Nobody gets past the wizard](animations/bridge.png) | **Nobody gets past the wizard**<br>`bridge` | Stops a fiery demon on a narrow bridge with his wizard's staff. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/fantasy.js](../webview/animations/special/fantasy.js) |
+| ![The sword in the stone](animations/swordstone.png) | **The sword in the stone**<br>`swordstone` | Pulls at a sword in a stone until it comes out and shines. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/fantasy.js](../webview/animations/special/fantasy.js) |
+| ![After the golden bug](animations/broombug.png) | **After the golden bug**<br>`broombug` | Chases a shiny golden beetle on a flying broom. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/fantasy.js](../webview/animations/special/fantasy.js) |
+| ![Two wands, one spark](animations/wandduel.png) | **Two wands, one spark**<br>`wandduel` | Duels with a wizard in green, until one of the two wands gives way. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/fantasy.js](../webview/animations/special/fantasy.js) |
+| ![Straight through the wall](animations/platform.png) | **Straight through the wall**<br>`platform` | Pushes his trolley straight at a brick wall and is gone. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/fantasy.js](../webview/animations/special/fantasy.js) |
+| ![Riding a dragon](animations/dragonride.png) | **Riding a dragon**<br>`dragonride` | Flies through the box on the back of a dragon that breathes fire. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/fantasy.js](../webview/animations/special/fantasy.js) |
+| ![Winter behind the wardrobe](animations/wardrobe.png) | **Winter behind the wardrobe**<br>`wardrobe` | Opens a wardrobe and finds a snowy forest with a lantern behind the coats. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/fantasy.js](../webview/animations/special/fantasy.js) |
+| ![Home before midnight](animations/pumpkincoach.png) | **Home before midnight**<br>`pumpkincoach` | Turns a pumpkin into a coach, which lasts exactly until midnight. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/fantasy.js](../webview/animations/special/fantasy.js) |
+| ![Rubbing a magic lamp](animations/genie.png) | **Rubbing a magic lamp**<br>`genie` | Rubs a lamp and wishes for a crate from the spirit that comes out. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/fantasy.js](../webview/animations/special/fantasy.js) |
+| ![Flying carpet by night](animations/carpet.png) | **Flying carpet by night**<br>`carpet` | Sails through the night on a flying carpet, in a white turban. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/fantasy.js](../webview/animations/special/fantasy.js) |
+| ![A grin without a cat](animations/grin.png) | **A grin without a cat**<br>`grin` | Meets a striped cat in a tree that disappears except for its grin. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/fantasy.js](../webview/animations/special/fantasy.js) |
+| ![A house in the whirlwind](animations/twister.png) | **A house in the whirlwind**<br>`twister` | Is whirled around by a tornado, together with a house and a cow. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/fantasy.js](../webview/animations/special/fantasy.js) |
+
+### Adventure and monsters
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
+| ![Running from a rolling boulder](animations/boulder.png) | **Running from a rolling boulder**<br>`boulder` | Runs from a huge rolling boulder and nearly loses his hat. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/adventure.js](../webview/animations/special/adventure.js) |
+| ![Swapping the golden idol](animations/idol.png) | **Swapping the golden idol**<br>`idol` | Swaps a golden idol for a bag of sand, and the temple falls down anyway. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/adventure.js](../webview/animations/special/adventure.js) |
+| ![A red line across the map](animations/redline.png) | **A red line across the map**<br>`redline` | Flies across an old map with a red line behind him. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/adventure.js](../webview/animations/special/adventure.js) |
+| ![Arriving in style](animations/sinkingboat.png) | **Arriving in style**<br>`sinkingboat` | Stands proudly on the mast of a sinking boat and steps onto the pier just in time. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/adventure.js](../webview/animations/special/adventure.js) |
+| ![Stranded with a ball](animations/island.png) | **Stranded with a ball**<br>`island` | Lives on a tiny island with a ball for company until a sail appears. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/adventure.js](../webview/animations/special/adventure.js) |
+| ![Ripples in the glass](animations/dinosaur.png) | **Ripples in the glass**<br>`dinosaur` | Sees rings in his glass of water, and then what makes them. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/adventure.js](../webview/animations/special/adventure.js) |
+| ![A house on balloons](animations/balloonhouse.png) | **A house on balloons**<br>`balloonhouse` | Travels in a house that hangs from a hundred balloons. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/adventure.js](../webview/animations/special/adventure.js) |
+| ![The submarine and the giant squid](animations/submarine.png) | **The submarine and the giant squid**<br>`submarine` | Meets a giant squid in his yellow submarine and gives it an electric shock. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/adventure.js](../webview/animations/special/adventure.js) |
+| ![A rocket for the moon](animations/moonface.png) | **A rocket for the moon**<br>`moonface` | Lands his rocket in the eye of the man in the moon. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/adventure.js](../webview/animations/special/adventure.js) |
+| ![Showdown at noon](animations/showdown.png) | **Showdown at noon**<br>`showdown` | Faces an outlaw at noon, stares, draws, and has a flag that says BANG. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/adventure.js](../webview/animations/special/adventure.js) |
+| ![On top of the tower](animations/skyscraper.png) | **On top of the tower**<br>`skyscraper` | Stands on top of a skyscraper as a giant and swats at planes. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/adventure.js](../webview/animations/special/adventure.js) |
+| ![A giant in the city](animations/kaiju.png) | **A giant in the city**<br>`kaiju` | Tramples through a city as a giant and sets a tower on fire with his beam. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/adventure.js](../webview/animations/special/adventure.js) |
+| ![Sharing a boat with a tiger](animations/lifeboat.png) | **Sharing a boat with a tiger**<br>`lifeboat` | Shares a lifeboat with a tiger, which goes better than expected. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/adventure.js](../webview/animations/special/adventure.js) |
+
+### Superheroes
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
+| ![Changing in the phone box](animations/phonebox.png) | **Changing in the phone box**<br>`phonebox` | Goes into a phone box in tie and glasses and comes out with a cape. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/heroes.js](../webview/animations/special/heroes.js) |
+| ![A signal in the night sky](animations/searchlight.png) | **A signal in the night sky**<br>`searchlight` | Sees the sign of a crab in the night sky and appears on a roof in a dark cowl. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/heroes.js](../webview/animations/special/heroes.js) |
+| ![You would not like him angry](animations/greenrage.png) | **You would not like him angry**<br>`greenrage` | Gets angrier and angrier until he is big, green and out of his shirt. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/heroes.js](../webview/animations/special/heroes.js) |
+| ![Only for the worthy](animations/thunderhammer.png) | **Only for the worthy**<br>`thunderhammer` | Cannot lift the hammer, until he can, and lightning strikes. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/heroes.js](../webview/animations/special/heroes.js) |
+| ![A suit that comes flying](animations/ironsuit.png) | **A suit that comes flying**<br>`ironsuit` | Lets a suit of armour fly to him piece by piece and takes off in it. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/heroes.js](../webview/animations/special/heroes.js) |
+| ![One snap, half of them gone](animations/dust.png) | **One snap, half of them gone**<br>`dust` | Watches a crab with a golden claw snap, and half of the others turn to dust. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/heroes.js](../webview/animations/special/heroes.js) |
+| ![The team assembles](animations/team.png) | **The team assembles**<br>`team` | Lands in the middle of four heroes who pose in front of an explosion. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/heroes.js](../webview/animations/special/heroes.js) |
+
+### Thriller and mystery
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
+| ![Hanging above the lasers](animations/vault.png) | **Hanging above the lasers**<br>`vault` | Hangs on a rope between lasers and takes a chip without touching the floor. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/thriller.js](../webview/animations/special/thriller.js) |
+| ![Which wire?](animations/wires.png) | **Which wire?**<br>`wires` | Sweats over a bomb with three wires and stops the clock at one second. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/thriller.js](../webview/animations/special/thriller.js) |
+| ![It is all connected](animations/redstring.png) | **It is all connected**<br>`redstring` | Connects all the notes on a pinboard with red string and is sure of it now. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/thriller.js](../webview/animations/special/thriller.js) |
+| ![A detective in the dark](animations/noir.png) | **A detective in the dark**<br>`noir` | Broods as a detective in black and white behind the blinds while lightning flashes outside. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/thriller.js](../webview/animations/special/thriller.js) |
+| ![The usual line-up](animations/lineup.png) | **The usual line-up**<br>`lineup` | Stands in a police line-up with four other crabs, and the arrow points at him. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/thriller.js](../webview/animations/special/thriller.js) |
+| ![What is in the case?](animations/suitcase.png) | **What is in the case?**<br>`suitcase` | Opens a briefcase with a partner in a suit, and something golden shines out of it. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/thriller.js](../webview/animations/special/thriller.js) |
+| ![Chess against the reaper](animations/chessdeath.png) | **Chess against the reaper**<br>`chessdeath` | Plays chess on the beach against a hooded figure with a scythe. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/thriller.js](../webview/animations/special/thriller.js) |
+| ![Is this a dream?](animations/spinningtop.png) | **Is this a dream?**<br>`spinningtop` | Spins a metal top to find out whether he is dreaming. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/thriller.js](../webview/animations/special/thriller.js) |
+| ![A city that folds over](animations/foldingcity.png) | **A city that folds over**<br>`foldingcity` | Watches the end of the street fold up and over his head. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/thriller.js](../webview/animations/special/thriller.js) |
+| ![Red light, green light](animations/redlight.png) | **Red light, green light**<br>`redlight` | Runs for the finish on green and freezes on red, which not everybody manages. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/thriller.js](../webview/animations/special/thriller.js) |
+| ![Falling into the spiral](animations/spiral.png) | **Falling into the spiral**<br>`spiral` | Falls into a turning spiral and gets smaller and smaller. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/thriller.js](../webview/animations/special/thriller.js) |
+| ![Chased by a crop duster](animations/cropduster.png) | **Chased by a crop duster**<br>`cropduster` | Is chased through a corn field by a low biplane. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/thriller.js](../webview/animations/special/thriller.js) |
+| ![Fairy lights with a message](animations/wallletters.png) | **Fairy lights with a message**<br>`wallletters` | Reads a message from the fairy lights on the wall: RUN. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/thriller.js](../webview/animations/special/thriller.js) |
+
+### More from the cinema
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
+| ![Arms wide at the bow](animations/shipbow.png) | **Arms wide at the bow**<br>`shipbow` | Stands at the bow of a ship at sunset with his arms wide, held by somebody. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![Meeting an iceberg](animations/iceberg.png) | **Meeting an iceberg**<br>`iceberg` | Sails into an iceberg and floats on a door in the end. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![Singing in the rain](animations/singingrain.png) | **Singing in the rain**<br>`singingrain` | Sings in the rain with an umbrella and swings around a lamp post. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![One noodle for two](animations/spaghetti.png) | **One noodle for two**<br>`spaghetti` | Shares a plate of spaghetti by candlelight and gets to the same noodle from the other end. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![He just kept running](animations/longrun.png) | **He just kept running**<br>`longrun` | Runs across the whole country, grows a beard and is followed by more and more others. | Every 1 to 5 minutes, or Do a Trick in the menu | 8 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![Saying it with cards](animations/cuecards.png) | **Saying it with cards**<br>`cuecards` | Stands at the door in the snow and says it with cards. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![A song under the window](animations/boombox.png) | **A song under the window**<br>`boombox` | Holds a big radio up to a window until somebody opens it. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![The big lift](animations/lift.png) | **The big lift**<br>`lift` | Catches his partner at a run and lifts her above his head. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![Saturday night](animations/disco.png) | **Saturday night**<br>`disco` | Dances in a white suit on a glowing floor under a mirror ball. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![The same morning again](animations/alarmclock.png) | **The same morning again**<br>`alarmclock` | Wakes up at six again and again, on the same day. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.8 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![Hanging from the big clock](animations/clockhang.png) | **Hanging from the big clock**<br>`clockhang` | Hangs from the hand of a big clock high above the street, in black and white. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![Three, two, one, film](animations/leader.png) | **Three, two, one, film**<br>`leader` | Counts down like the start of an old film and steps through the curtain. | Every 1 to 5 minutes, or Do a Trick in the menu | 5.5 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![The crab roars](animations/roar.png) | **The crab roars**<br>`roar` | Roars out of a golden frame like the beginning of a film. | Every 1 to 5 minutes, or Do a Trick in the menu | 5.5 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![Down on an umbrella](animations/nanny.png) | **Down on an umbrella**<br>`nanny` | Floats down on an umbrella, with a hat and a carpet bag. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![Everybody on the couch](animations/couch.png) | **Everybody on the couch**<br>`couch` | Rushes to the couch with three others, and there is one seat too few. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![Cooking in the desert](animations/camper.png) | **Cooking in the desert**<br>`camper` | Cooks something purple in a camper in the desert. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![Up all the steps](animations/stairs.png) | **Up all the steps**<br>`stairs` | Runs up a long flight of stairs in the morning and throws his claws up. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![One kick at sunset](animations/cranekick.png) | **One kick at sunset**<br>`cranekick` | Balances on a post at sunset and breaks a board with one kick. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+| ![Riding a bomb](animations/bombride.png) | **Riding a bomb**<br>`bombride` | Rides a falling bomb labelled BUG like a rodeo bull, and it does not go off. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/cinema.js](../webview/animations/special/cinema.js) |
+
+### Video games
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
+| ![Eating his way through the maze](animations/muncher.png) | **Eating his way through the maze**<br>`muncher` | Eats his way through a maze, chased by three bugs, until he chases them. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/games.js](../webview/animations/special/games.js) |
+| ![Bugs from outer space](animations/invaders.png) | **Bugs from outer space**<br>`invaders` | Shoots at rows of bugs that come down from space. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/games.js](../webview/animations/special/games.js) |
+| ![Table tennis with two lines](animations/pong.png) | **Table tennis with two lines**<br>`pong` | Plays a match against a blue crab with two lines and a square ball. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/games.js](../webview/animations/special/games.js) |
+| ![The snake gets longer](animations/snakegame.png) | **The snake gets longer**<br>`snakegame` | Is what the snake wants to eat, and hides again each time. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/games.js](../webview/animations/special/games.js) |
+| ![Jump, hit, collect](animations/platformer.png) | **Jump, hit, collect**<br>`platformer` | Jumps against a block for coins, over a bug and to the flag. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/games.js](../webview/animations/special/games.js) |
+| ![Alone among the rocks](animations/asteroids.png) | **Alone among the rocks**<br>`asteroids` | Shoots rocks into pieces from a tiny ship drawn in white lines. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/games.js](../webview/animations/special/games.js) |
+| ![Jumping over barrels](animations/barrels.png) | **Jumping over barrels**<br>`barrels` | Climbs up to a big crab that rolls barrels at him. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/games.js](../webview/animations/special/games.js) |
+| ![Why did the crab cross the road?](animations/roadcrossing.png) | **Why did the crab cross the road?**<br>`roadcrossing` | Hops across three lanes of traffic. | Every 1 to 5 minutes, or Do a Trick in the menu | 6 s | [special/games.js](../webview/animations/special/games.js) |
+| ![Racing into the sunset](animations/racer.png) | **Racing into the sunset**<br>`racer` | Races along a winding road into a striped sunset. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/games.js](../webview/animations/special/games.js) |
+| ![Round one, fight!](animations/fighting.png) | **Round one, fight!**<br>`fighting` | Wins a fight against a blue crab, with bars above and a K.O. at the end. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/games.js](../webview/animations/special/games.js) |
+| ![Dancing by the arrows](animations/arrows.png) | **Dancing by the arrows**<br>`arrows` | Dances to the arrows that come up on the screen. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/games.js](../webview/animations/special/games.js) |
+| ![The claw decides](animations/clawmachine.png) | **The claw decides**<br>`clawmachine` | Is picked out of a machine full of toy crabs. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/games.js](../webview/animations/special/games.js) |
+| ![Falling forever](animations/portals.png) | **Falling forever**<br>`portals` | Falls into a blue hole in the floor and out of an orange one in the ceiling, again and again. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/games.js](../webview/animations/special/games.js) |
+| ![A wild bug appears](animations/rpg.png) | **A wild bug appears**<br>`rpg` | Runs into a wild bug and chooses FIX. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.8 s | [special/games.js](../webview/animations/special/games.js) |
+
+### Mascots and other guests
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
+| ![Someone digs up through the floor](animations/gopher.png) | **Someone digs up through the floor**<br>`gopher` | Gets a visit from the blue gopher next door, who digs up through the floor. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/mascots.js](../webview/animations/special/mascots.js) |
+| ![The fastest sledge on the ice](animations/penguin.png) | **The fastest sledge on the ice**<br>`penguin` | Rides across the ice on a penguin that slides on its belly. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/mascots.js](../webview/animations/special/mascots.js) |
+| ![A whale with a load of crates](animations/whale.png) | **A whale with a load of crates**<br>`whale` | Travels on a whale that carries a stack of crates. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/mascots.js](../webview/animations/special/mascots.js) |
+| ![A shower from the elephant](animations/elephant.png) | **A shower from the elephant**<br>`elephant` | Is given a shower by a blue elephant that drinks from a database. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/mascots.js](../webview/animations/special/mascots.js) |
+| ![Hugged by a snake](animations/python.png) | **Hugged by a snake**<br>`python` | Is hugged by a blue and yellow snake. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/mascots.js](../webview/animations/special/mascots.js) |
+| ![A turtle that draws](animations/turtle.png) | **A turtle that draws**<br>`turtle` | Tells a turtle to go, and it draws a star. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.8 s | [special/mascots.js](../webview/animations/special/mascots.js) |
+| ![No connection, so run](animations/cactusrun.png) | **No connection, so run**<br>`cactusrun` | Rides a small dinosaur over cacti because the connection is gone. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/mascots.js](../webview/animations/special/mascots.js) |
+| ![A picture with the neighbours](animations/groupphoto.png) | **A picture with the neighbours**<br>`groupphoto` | Squeezes into a group picture with a gopher, a penguin, an elephant and a duck. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/mascots.js](../webview/animations/special/mascots.js) |
+| ![The cat helps with the code](animations/catkeyboard.png) | **The cat helps with the code**<br>`catkeyboard` | Watches a cat walk over the keyboard and lie down in the middle of it. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/mascots.js](../webview/animations/special/mascots.js) |
+| ![The very first bug](animations/firstbug.png) | **The very first bug**<br>`firstbug` | Pulls a moth out of a huge old computer and tapes it into the logbook. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/mascots.js](../webview/animations/special/mascots.js) |
+
+### Programmer jokes
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
+| ![Will it hit the corner?](animations/screensaver.png) | **Will it hit the corner?**<br>`screensaver` | Drifts across a black screen and changes colour until he hits a corner exactly. | Every 1 to 5 minutes, or Do a Trick in the menu | 8 s | [special/code.js](../webview/animations/special/code.js) |
+| ![One, two, four, eight, too many](animations/forkbomb.png) | **One, two, four, eight, too many**<br>`forkbomb` | Doubles himself again and again until CTRL C. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/code.js](../webview/animations/special/code.js) |
+| ![No garbage collector needed](animations/garbagetruck.png) | **No garbage collector needed**<br>`garbagetruck` | Drops his crates himself and sends the garbage collector away. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/code.js](../webview/animations/special/code.js) |
+| ![A stack overflow](animations/pancakes.png) | **A stack overflow**<br>`pancakes` | Stacks pancakes higher and higher until the stack overflows on him. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/code.js](../webview/animations/special/code.js) |
+| ![Everything is under control](animations/finefire.png) | **Everything is under control**<br>`finefire` | Has a coffee in a burning server room and finds everything OK. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/code.js](../webview/animations/special/code.js) |
+
+### Art, history and science
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
+| ![A painting full of panic](animations/scream.png) | **A painting full of panic**<br>`scream` | Holds his face and screams on a bridge under a wavy orange sky. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/museum.js](../webview/animations/special/museum.js) |
+| ![The great wave](animations/greatwave.png) | **The great wave**<br>`greatwave` | Sits in a boat below a huge woodcut wave. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/museum.js](../webview/animations/special/museum.js) |
+| ![The sky begins to swirl](animations/starrynight.png) | **The sky begins to swirl**<br>`starrynight` | Stands under a painted night sky that slowly swirls. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/museum.js](../webview/animations/special/museum.js) |
+| ![Two claws almost touch](animations/creation.png) | **Two claws almost touch**<br>`creation` | Stretches out a claw on a ceiling painting until it nearly touches another one. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/museum.js](../webview/animations/special/museum.js) |
+| ![Four times the same crab](animations/popart.png) | **Four times the same crab**<br>`popart` | Hangs on the wall four times in loud colours that keep changing. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/museum.js](../webview/animations/special/museum.js) |
+| ![One small step for a crab](animations/moonlanding.png) | **One small step for a crab**<br>`moonlanding` | Lands on the moon, gets out and plants a flag. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/museum.js](../webview/animations/special/museum.js) |
+| ![Stone heads that look away](animations/stoneheads.png) | **Stone heads that look away**<br>`stoneheads` | Walks past stone heads that look at him only while he looks away. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/museum.js](../webview/animations/special/museum.js) |
+| ![An apple and an idea](animations/apple.png) | **An apple and an idea**<br>`apple` | Sits under a tree, is hit by an apple and has an idea. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/museum.js](../webview/animations/special/museum.js) |
+| ![Both at once until somebody looks](animations/catbox.png) | **Both at once until somebody looks**<br>`catbox` | Wonders about the cat in a closed box, opens it, and she is fine. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/museum.js](../webview/animations/special/museum.js) |
+| ![Sooner or later everything is a crab](animations/evolution.png) | **Sooner or later everything is a crab**<br>`evolution` | Shows how a fish became a crab, and that this is the end of it. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/museum.js](../webview/animations/special/museum.js) |
+| ![Something falls out of the sky](animations/meteor.png) | **Something falls out of the sky**<br>`meteor` | Watches the sky with a long-necked dinosaur until something falls out of it. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/museum.js](../webview/animations/special/museum.js) |
+| ![The best photo of the lake monster](animations/lakemonster.png) | **The best photo of the lake monster**<br>`lakemonster` | Takes a picture of a lake monster, and it is blurred as always. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/museum.js](../webview/animations/special/museum.js) |
+| ![The photo everybody takes](animations/leaningtower.png) | **The photo everybody takes**<br>`leaningtower` | Holds up a leaning tower for the photo. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/museum.js](../webview/animations/special/museum.js) |
+| ![A crab taken apart by light](animations/prism.png) | **A crab taken apart by light**<br>`prism` | Sits in a glass prism that turns a beam of light into a rainbow. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/museum.js](../webview/animations/special/museum.js) |
+
+### Music, memes and show
+
+| Picture | Title and ID | What he does | Trigger | Length | File |
+| --- | --- | --- | --- | --- | --- |
+| ![Four crabs on a zebra crossing](animations/crossing.png) | **Four crabs on a zebra crossing**<br>`crossing` | Walks over a zebra crossing in a row of four. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/show.js](../webview/animations/special/show.js) |
+| ![Gliding backwards](animations/moonwalk.png) | **Gliding backwards**<br>`moonwalk` | Glides backwards in a hat and one white glove. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/show.js](../webview/animations/special/show.js) |
+| ![Certainly one tall person](animations/trenchcoat.png) | **Certainly one tall person**<br>`trenchcoat` | Tries to get in as one of three crabs in a long coat. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/show.js](../webview/animations/special/show.js) |
+| ![Do not touch the crab](animations/knife.png) | **Do not touch the crab**<br>`knife` | Swings a knife at your mouse pointer. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.4 s | [special/show.js](../webview/animations/special/show.js) |
+| ![Leaving a rainbow behind](animations/rainbow.png) | **Leaving a rainbow behind**<br>`rainbow` | Flies through space with a rainbow behind him. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/show.js](../webview/animations/special/show.js) |
+| ![A ride on the robot vacuum](animations/vacuumride.png) | **A ride on the robot vacuum**<br>`vacuumride` | Rides through the flat on a robot vacuum. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/show.js](../webview/animations/special/show.js) |
+| ![Shaken, not stirred](animations/snowglobe.png) | **Shaken, not stirred**<br>`snowglobe` | Stands in a snow globe that somebody shakes. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/show.js](../webview/animations/special/show.js) |
+| ![A crab in a crab in a crab](animations/matryoshka.png) | **A crab in a crab in a crab**<br>`matryoshka` | Comes out of a nesting doll, last and smallest. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/show.js](../webview/animations/special/show.js) |
+| ![Click, clack, click](animations/cradle.png) | **Click, clack, click**<br>`cradle` | Swings on a string with four others, click, clack. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/show.js](../webview/animations/special/show.js) |
+| ![Out of the cannon, into the net](animations/cannon.png) | **Out of the cannon, into the net**<br>`cannon` | Is shot out of a circus cannon and lands in the net. | Every 1 to 5 minutes, or Do a Trick in the menu | 6.5 s | [special/show.js](../webview/animations/special/show.js) |
+| ![A sleigh in front of the moon](animations/sleigh.png) | **A sleigh in front of the moon**<br>`sleigh` | Flies past the moon in a sleigh pulled by two crabs with antlers. | Every 1 to 5 minutes, or Do a Trick in the menu | 7.5 s | [special/show.js](../webview/animations/special/show.js) |
+| ![Three, two, one on top](animations/pyramid.png) | **Three, two, one on top**<br>`pyramid` | Climbs to the top of a pyramid of six crabs, which holds for a moment. | Every 1 to 5 minutes, or Do a Trick in the menu | 7 s | [special/show.js](../webview/animations/special/show.js) |
 
 ## Answers to a click
 

@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Body, HALF, TALL } from '../webview/body.js';
 import { Brain } from '../webview/brain.js';
-import { W, defaultPose } from '../webview/sprite.js';
+import { GROUND, W, compose, defaultPose } from '../webview/sprite.js';
+import { SPECIALS } from '../webview/animations/index.js';
 import { FLYING, SHAKEN } from '../webview/animations/moves.js';
 
 function thrown({ width = 300, height = 400, scale = 2, x = 150, lift = 100, vx = 0, vy = 0 }) {
@@ -155,5 +156,48 @@ test('he is pressed flat against what he hits, for a moment, and never beyond th
     // his left and right edge, in picture pixels from his middle
     const [lo, hi] = [-HALF, HALF].map((edge) => (px - W / 2) * (1 - wide) + edge * wide);
     assert.ok(body.x + lo * 2 >= -2 && body.x + hi * 2 <= 302, `${x}: ${body.x + lo * 2} to ${body.x + hi * 2}`);
+  }
+});
+
+test('every special fits into the box, whatever its size and his: he gets smaller for it if he has to', () => {
+  // the outermost pixels of every tenth picture
+  const outlines = SPECIALS.map((anim) => {
+    const moments = [];
+    for (let t = 0; t < anim.ms; t += 100) {
+      const pose = defaultPose();
+      anim.run(pose, t);
+      const edge = { left: W, right: 0, top: GROUND };
+      compose(pose).forEach((pixel, i) => {
+        if (!pixel) return;
+        edge.left = Math.min(edge.left, i % W);
+        edge.right = Math.max(edge.right, (i % W) + 1);
+        edge.top = Math.min(edge.top, Math.floor(i / W));
+      });
+      moments.push(edge);
+    }
+    return { anim, moments };
+  });
+  for (const [width, height] of [[170, 90], [100, 300], [220, 120], [300, 150], [300, 400], [900, 200]]) {
+    for (const size of [1, 2, 3.5, 5]) {
+      const body = new Body();
+      body.resize(width, height, size);
+      const brain = new Brain(body, 0, Infinity, () => {});
+      for (const { anim, moments } of outlines) {
+        const where = `${anim.id} in ${width}x${height} at size ${size}`;
+        body.x = body.clamp(Math.random() * width);
+        body.land();
+        brain.play(anim, 0);
+        moments.forEach((edge, i) => {
+          for (let now = i * 100 - 90; now <= i * 100; now += 10) brain.step(now, 0.01);
+          if (i < 8) return; // on the way: he makes room and gets smaller
+          const across = (column) => body.x + (column - W / 2) * body.scale;
+          assert.ok(across(edge.left) > -1 && across(edge.right) < width + 1, `${where}: ${across(edge.left)}..${across(edge.right)} after ${i * 100} ms`);
+          const top = body.floor - body.lift - (GROUND - edge.top) * body.scale;
+          assert.ok(top > -1, `${where}: ${top} px above the box after ${i * 100} ms`);
+        });
+        assert.ok(body.scale <= size);
+        for (let now = 0; now < 1000; now += 10) body.zoom(size, 0.01);
+      }
+    }
   }
 });

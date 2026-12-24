@@ -51,23 +51,27 @@ function bag(list) {
   };
 }
 
-/** How far an animation draws to the left and right of his middle, in picture pixels, from samples. */
+/** How far an animation draws to the left and right of his middle and above his feet, in picture pixels, and how high its path goes, 0..1. */
 const reaches = new WeakMap();
 function reach(anim) {
   if (!reaches.has(anim)) {
     let left = 0;
     let right = 0;
-    for (let t = 0; t < Math.min(anim.ms, 8000); t += 120) {
+    let up = 0;
+    let rise = 0;
+    for (let t = 0; t < Math.min(anim.ms, 8000); t += 50) {
       const pose = defaultPose();
       anim.run(pose, t);
       const picture = compose(pose);
+      rise = Math.max(rise, anim.path?.(t / anim.ms).y ?? 0);
       for (let i = 0; i < W * H; i++) {
         if (!picture[i]) continue;
         left = Math.max(left, W / 2 - (i % W));
         right = Math.max(right, (i % W) + 1 - W / 2);
+        up = Math.max(up, GROUND - Math.floor(i / W));
       }
     }
-    reaches.set(anim, [left, right]);
+    reaches.set(anim, [left, right, up, rise]);
   }
   return reaches.get(anim);
 }
@@ -385,7 +389,15 @@ export class Brain {
     } else if (this.mode === 'fly') this.#flown(now, dt);
     else if (this.mode === 'drag') this.#held(now);
     else if (now >= this.due()) this.#decide(now);
-    this.moving = this.mode === 'anim' ? this.#travel(now, dt) : this.mode === 'walk' || this.mode === 'fly';
+    const zooming = !this.#body.zoom(this.#zoom, this.gentle ? Infinity : dt);
+    this.moving = (this.mode === 'anim' ? this.#travel(now, dt) : this.mode === 'walk' || this.mode === 'fly') || zooming;
+  }
+
+  /** The scale he should have now: specials that are too big for the box are shown smaller instead of cut off. */
+  get #zoom() {
+    if (this.mode !== 'anim' || !SPECIALS.includes(this.anim)) return this.#body.size;
+    const [left, right, up, rise] = reach(this.anim);
+    return this.#body.fit(left, right, up, this.gentle ? 0 : rise);
   }
 
   /** When the next decision has to be made, if nothing happens before. */
@@ -432,7 +444,7 @@ export class Brain {
   /** Follows the animation's path, or steps away from the wall if its props need the space. True on the way. */
   #travel(now, dt) {
     const body = this.#body;
-    const [left, right] = reach(this.anim);
+    const [left, right, up] = reach(this.anim);
     if (this.gentle || !this.anim.path) return !body.makeRoom(left, right, this.gentle ? Infinity : dt);
     const t = now - this.since;
     const at = this.anim.path(Math.min(1, t / this.anim.ms));
@@ -440,7 +452,7 @@ export class Brain {
     const [lo, hi] = body.range(left, right);
     const from = body.clamp(this.#from);
     body.x = from + (lo + at.x * (hi - lo) - from) * blend;
-    body.lift = at.y * body.flyRoom * blend;
+    body.lift = at.y * body.flyRoom(up) * blend;
     return true;
   }
 

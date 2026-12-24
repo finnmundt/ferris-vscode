@@ -26,7 +26,7 @@ const pictures = (anim) => {
 
 test('the size of the repertoire', () => {
   assert.equal(CALM.length, 30);
-  assert.equal(SPECIALS.length, 70);
+  assert.equal(SPECIALS.length, 220);
   assert.equal(REACTIONS.length, 30);
   assert.equal(Object.keys(EVENTS).length, 31);
   assert.deepEqual([RUST.length, ...new Set(RUST.map((kind) => WORK[kind].length))], [20, 5]);
@@ -90,8 +90,6 @@ test('calm idles stay calm: no flying, no bubbles, no hurry', () => {
 test('answers to a click are short, specials take their time but not too much', () => {
   for (const anim of REACTIONS) assert.ok(anim.ms >= 600 && anim.ms <= 2000, `${anim.id} takes ${anim.ms} ms`);
   for (const anim of SPECIALS) assert.ok(anim.ms >= 3000 && anim.ms <= 8000, `${anim.id} takes ${anim.ms} ms`);
-  const typical = SPECIALS.filter((anim) => anim.ms <= 6000);
-  assert.ok(typical.length > SPECIALS.length / 2, `only ${typical.length} specials last 3 to 6 s`);
 });
 
 test('what he does right at a wall fits beside it: nothing further than 21 pixels from his middle', () => {

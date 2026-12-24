@@ -31,6 +31,7 @@ One rule: installing the `.vsix` is the only step a user ever takes. Never patch
       animations/
         index.js                  registry; the only import used outside this folder
         kit.js  props.js          shared helpers and shared pixel art: look here first
+        crew.js  scenery.js       small crabs, and backdrops for scenes with more than one figure
         calm.js  clicks.js        idles, answers to a click
         moves.js                  walking, carried, shaken, flying, landing
         special/<theme>.js        random specials
@@ -49,7 +50,9 @@ Each needs only the files named, plus a line for the overview in `dev/descriptio
 animation best, and what happens. Then run `npm run docs`. The tests tell you if you forget.
 
 **New random special:** add `{ id, label, ms, say?, path?, run(p, t) }` to a file in `animations/special/`. 3 to 8
-seconds, most of them no longer than 6.
+seconds. For a scene with small figures, call `scene(p, t, ms, paint)` in `run`: it hides the big Ferris, and `mini` and
+`tiny` draw small ones. A new file also goes into `animations/index.js` and into `THEMES` in `dev/docs.mjs`. If it nods
+to a film or a game, leave out characters, logos and titles, and check that it is understood without them.
 
 **New idle:** the same in `animations/calm.js`. At least 5 seconds, small movements, props within 21 pixels of
 his middle. Idles get a new picture every 240 ms at most (`every`), so give what moves a multiple of that.

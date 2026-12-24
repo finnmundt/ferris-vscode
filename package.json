@@ -2,7 +2,7 @@
   "name": "ferris-pet",
   "displayName": "Ferris: Pixel Pet",
   "description": "Ferris the crab lives under your file explorer in 8-bit. He acts out your cargo commands and reacts to Git, the debugger and your editor.",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "publisher": "local",
   "license": "MIT",
   "author": {

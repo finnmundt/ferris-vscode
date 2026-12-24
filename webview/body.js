@@ -6,6 +6,8 @@ export const TALL = 22; // his height in picture pixels, raised claws included
 const FLOOR = 4; // css px between his feet and the bottom edge of the box
 const WALKING = 13; // picture pixels per second
 const MAKING_ROOM = 60;
+const ZOOMING = 9; // how fast his scale changes, per second
+const FLIGHT = 12; // picture pixels there should at least be to fly up
 
 const STEP = 1 / 240; // flights advance in fixed steps, so they look the same on every screen
 const GRAVITY = 1400;
@@ -23,7 +25,8 @@ export class Body {
   lift = 0;
   vx = 0;
   vy = 0;
-  scale = 2; // css px per picture pixel
+  size = 2; // how big he should be: css px per picture pixel
+  scale = 2; // how big he is right now; smaller while something big has to fit into the box
   width = 0; // of the box
   height = 0;
   target = 0; // where a walk ends
@@ -39,9 +42,9 @@ export class Body {
     return Math.max(0, this.floor - TALL * this.scale);
   }
 
-  /** How high animations fly. Leaves space for what is above him, without grounding him in a low box. */
-  get flyRoom() {
-    return Math.max(this.floor - 46 * this.scale, this.ceiling * 0.6);
+  /** How high an animation may fly that reaches `up` picture pixels above his feet. In a low box he takes off anyway. */
+  flyRoom(up) {
+    return Math.max(this.floor - up * this.scale, Math.min(this.ceiling * 0.6, FLIGHT * this.scale));
   }
 
   /** The range of x that keeps `left` and `right` picture pixels beside his middle in the box. */
@@ -57,11 +60,35 @@ export class Body {
   }
 
   /** The box has a new size, or he has. */
-  resize(width, height, scale = this.scale) {
-    Object.assign(this, { width, height, scale });
+  resize(width, height, size = this.size) {
+    if (this.scale === this.size) this.scale = size; // otherwise `zoom` gets him there
+    Object.assign(this, { width, height, size });
+    this.#settle();
+  }
+
+  #settle() {
     this.x = this.clamp(this.x);
     this.target = this.clamp(this.target);
     if (!this.#entering) this.lift = Math.min(this.lift, this.ceiling);
+  }
+
+  /**
+   * The scale at which an animation fits into the box: his size, or less if need be. It reaches `left`, `right` and
+   * `up` picture pixels from his feet and flies up to the share `rise` of the room above it.
+   */
+  fit(left, right, up, rise) {
+    const most = Math.min(this.width / (left + right), this.floor / (up + rise * FLIGHT));
+    return Math.min(this.size, Math.max(1, Math.floor(most * 2) / 2));
+  }
+
+  /** Grows or shrinks towards `scale`. True once he is there. */
+  zoom(scale, dt) {
+    if (this.scale === scale) return true;
+    const gap = scale - this.scale;
+    const by = ZOOMING * dt;
+    this.scale = Math.abs(gap) <= by ? scale : this.scale + Math.sign(gap) * by;
+    this.#settle();
+    return this.scale === scale;
   }
 
   // ---------- in the air ----------

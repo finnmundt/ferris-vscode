@@ -41,6 +41,14 @@ const PRIORITIES = `## What goes first
 While you are away, he dozes instead of idling. While VS Code is in the background, he sits still, without specials and
 walks, but still acts out commands.`;
 
+/** The specials are many, so each file of them gets its own heading. */
+const THEMES = {
+  moves: 'Moves', daily: 'Daily life', rust: 'Rust and code', fun: 'Fun and games', outdoors: 'Outdoors', sky: 'Up in the air', sport: 'Sport',
+  music: 'Music and art', horror: 'Horror', scifi: 'Science fiction', fantasy: 'Fantasy and fairy tales', adventure: 'Adventure and monsters',
+  heroes: 'Superheroes', thriller: 'Thriller and mystery', cinema: 'More from the cinema', games: 'Video games', mascots: 'Mascots and other guests',
+  code: 'Programmer jokes', museum: 'Art, history and science', show: 'Music, memes and show',
+};
+
 /** Where the length is not simply that of the animation. */
 const OTHERS = 'for Git, npm and tasks';
 const LASTS = {
@@ -95,10 +103,10 @@ function section(category) {
   const list = CATALOG.filter((entry) => entry.category === category);
   const out = [`## ${TITLES[category]}`];
   if (category === 'move') out.push('When the first terminal opens, he drops in from above. When the last one closes, he waves and sinks into the ground.');
-  if (category !== 'rust') return [...out, `${HEAD}\n${list.map(row).join('\n')}`].join('\n\n');
-  for (const kind of new Set(list.map(({ id }) => id.split('/')[0]))) {
-    out.push(`### ${kind}`, `${HEAD}\n${list.filter(({ id }) => id.startsWith(`${kind}/`)).map(row).join('\n')}`);
-  }
+  if (category === 'special') out.push('Many of them nod to a film, a series, a game, a painting or a meme. See if you recognise them. If one is too big for the box, it is shown smaller for as long as it lasts.');
+  const groupOf = { rust: ({ id }) => id.split('/')[0], special: ({ anim }) => THEMES[files.get(anim).match(/(\w+)\.js/)[1]] }[category];
+  if (!groupOf) return [...out, `${HEAD}\n${list.map(row).join('\n')}`].join('\n\n');
+  for (const group of new Set(list.map(groupOf))) out.push(`### ${group}`, `${HEAD}\n${list.filter((entry) => groupOf(entry) === group).map(row).join('\n')}`);
   return out.join('\n\n');
 }
 
@@ -122,6 +130,7 @@ ${Object.keys(TITLES).map(section).join('\n\n')}
   return new Map([
     ['ANIMATIONS.md', markdown],
     ['ferris.png', banner(['build/crane', 'guitar', 'push', 'ufo', 'test/darts', 'garden'])],
+    ['specials.png', banner(['shark', 'boulder', 'skyscraper', 'greatwave', 'finefire', 'groupphoto'])],
     ...CATALOG.map((entry) => [nameOf(entry.id), shot(entry)]),
   ]);
 }
