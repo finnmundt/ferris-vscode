@@ -1,89 +1,44 @@
-// Renders Ferris to PNG without a browser.
-//   node dev/render.mjs sheet out.png [id,id]   contact sheet of all animations, or of the listed ids
-//                                             (job scenes are kind + number, e.g. build0)
-//   node dev/render.mjs icon  out.png   the extension icon
+// Look at animations without VS Code.
+//   node dev/render.mjs out.png [names] [pictures]
+//     names     ids or categories, separated by commas: idle, special, click, build/crane, commit ... (default: all)
+//     pictures  how many per animation, spread over its length (default 6); or moments in ms: 0,250,900
+//   node dev/render.mjs icon   writes media/icon.png
 import { writeFileSync } from 'node:fs';
-import { deflateSync, crc32 } from 'node:zlib';
-import { W, H, compose, defaultPose } from '../media/webview/sprite.js';
-import { CALM, SPECIALS, EVENTS, REACTIONS, DIZZY, DRAGGED, LANDING, WALK, VERBS, WORK, working, result } from '../media/webview/animations/index.js';
+import { W, H, GROUND, compose, defaultPose, text } from '../webview/sprite.js';
+import { CATALOG, length } from './catalog.mjs';
+import { sheet, picture } from './png.mjs';
 
-function png(width, height, rgba) {
-  const chunk = (type, data) => {
-    const body = Buffer.concat([Buffer.from(type), data]);
-    const out = Buffer.alloc(body.length + 8);
-    out.writeUInt32BE(data.length, 0);
-    body.copy(out, 4);
-    out.writeUInt32BE(crc32(body), body.length + 4);
-    return out;
-  };
-  const head = Buffer.alloc(13);
-  head.writeUInt32BE(width, 0);
-  head.writeUInt32BE(height, 4);
-  head.set([8, 6, 0, 0, 0], 8);
-  const raw = Buffer.alloc((width * 4 + 1) * height);
-  for (let y = 0; y < height; y++) rgba.copy(raw, y * (width * 4 + 1) + 1, y * width * 4, (y + 1) * width * 4);
-  return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
-}
+const [out, names, moments = '6'] = process.argv.slice(2);
 
-function image(width, height, bg) {
-  const data = Buffer.alloc(width * height * 4);
-  const fill = (x, y, w, h, color) => {
-    const [r, g, b, a = 255] = color.slice(1).match(/../g).map((v) => parseInt(v, 16));
-    for (let j = Math.max(0, y); j < Math.min(height, y + h); j++) {
-      for (let i = Math.max(0, x); i < Math.min(width, x + w); i++) {
-        const o = (j * width + i) * 4;
-        const k = a / 255;
-        data[o] = r * k + data[o] * (1 - k);
-        data[o + 1] = g * k + data[o + 1] * (1 - k);
-        data[o + 2] = b * k + data[o + 2] * (1 - k);
-        data[o + 3] = 255;
-      }
-    }
-  };
-  if (bg) fill(0, 0, width, height, bg);
-  return { data, fill };
-}
-
-function blit(img, buf, ox, oy, scale) {
-  buf.forEach((color, i) => {
-    if (color) img.fill(ox + (i % W) * scale, oy + Math.floor(i / W) * scale, scale, scale, color);
-  });
-}
-
-const [mode, out] = process.argv.slice(2);
-
-if (mode === 'icon') {
+if (out === 'icon') {
   const size = 128;
-  const img = image(size, size, '#1e1e1e');
-  const buf = compose(defaultPose());
-  blit(img, buf, (size - W * 3) / 2, -46, 3);
-  writeFileSync(out, png(size, size, img.data));
+  const icon = sheet(size, size, '#1e1e1e');
+  icon.blit(compose(defaultPose()), (size - W * 3) / 2, -46, 3);
+  writeFileSync(new URL('../media/icon.png', import.meta.url), icon.png());
 } else {
-  const job = (kind, state = 'running') => ({ id: 1, kind, state, phase: '', done: 12, total: 40, passed: 0, failed: 0 });
-  const jobs = [...Object.keys(VERBS).flatMap((k) => WORK[k].map((_, i) => ({ ...working(job(k), i), id: `${k}${i}` }))), ...['ok', 'fail', 'stopped'].map((s) => result(job('build', s)))];
-  const all = [...CALM, ...SPECIALS, ...Object.values(EVENTS), ...jobs, ...REACTIONS, DIZZY, DRAGGED, LANDING, WALK];
-  const only = process.argv[4] ? process.argv[4].split(',') : null;
-  const list = only ? all.filter((a) => only.includes(a.id)) : all;
+  const wanted = names?.split(',');
+  const list = CATALOG.filter((a) => !wanted || wanted.includes(a.id) || wanted.includes(a.category));
+  const times = ({ anim }) => (moments.includes(',') ? moments.split(',').map(Number) : Array.from({ length: Number(moments) }, (_, i) => ((i + 0.5) / moments) * length(anim)));
   const scale = 2;
-  const isJob = only?.every((id) => /^[a-z]+\d$/.test(id));
-  const cols = isJob ? 5 : 3;
-  const frames = isJob ? [0.3, 0.62] : [0.15, 0.5, 0.82];
-  const cw = W * scale * frames.length + 4;
-  const ch = H * scale + 8;
-  const img = image(cw * cols, ch * Math.ceil(list.length / cols), '#1e1e1e');
-  list.forEach((anim, n) => {
-    const ox = (n % cols) * cw;
-    const oy = Math.floor(n / cols) * ch;
-    frames.forEach((u, f) => {
-      const pose = defaultPose();
-      anim.run(pose, Number.isFinite(anim.ms) ? anim.ms * u : 4000 * u);
-      const x = ox + f * W * scale;
-      img.fill(x, oy + 48 * scale, W * scale, 1, '#5a5a5a');
-      blit(img, compose(pose), x, oy, scale);
+  const wide = times(list[0]).length * (W * scale + 4);
+  const tall = H * scale + 16;
+  const across = Math.max(1, Math.floor(1700 / wide));
+  const page = sheet(wide * across, tall * Math.ceil(list.length / across), '#1e1e1e');
+  list.forEach((entry, n) => {
+    const x = (n % across) * wide;
+    const y = Math.floor(n / across) * tall;
+    const label = new Uint32Array(W * 6);
+    [entry.id.slice(0, 16), entry.id.slice(16)].forEach((line, i) => {
+      label.fill(0);
+      text(label, line, 0, 0, 'W');
+      page.blit(label, x + 2 + i * W * scale, y + 2, scale);
     });
-    img.fill(ox, oy + ch - 1, cw, 1, '#444444');
-    img.fill(ox + cw - 1, oy, 1, ch, '#888888');
+    times(entry).forEach((t, i) => {
+      const left = x + i * (W * scale + 4);
+      page.rect(left, y + 14, W * scale, H * scale, '#2b2b2b');
+      page.rect(left, y + 14 + GROUND * scale, W * scale, 1, '#5a5a5a');
+      page.blit(picture(entry.anim, t), left, y + 14, scale);
+    });
   });
-  writeFileSync(out, png(cw * cols, ch * Math.ceil(list.length / cols), img.data));
-  console.log(list.map((a, i) => `${i}:${a.id}`).join('  '));
+  writeFileSync(out, page.png());
 }

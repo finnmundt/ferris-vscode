@@ -1,0 +1,63 @@
+# Contributing
+
+Plain JavaScript. Nothing is needed at run time; [esbuild](https://esbuild.github.io) and
+[vsce](https://github.com/microsoft/vscode-vsce) are only used to build the package.
+
+    npm ci
+    npm test
+    npm run package               # bundles into dist/ and writes the .vsix
+    node dev/box/serve.mjs        # the real view in nine box sizes, at http://localhost:4800
+    node dev/render.mjs out.png build/crane,commit    # frames of animations as a picture
+
+One rule: installing the `.vsix` is the only step a user ever takes. Never patch VS Code or ask for a tool.
+
+## Layout
+
+    extension.js                  wiring only
+    lib/                          the extension side (CommonJS)
+      view.js  page.js            the webview and its page
+      commands.js  config.js      menu commands, settings
+      held.js                     reactions that arrived while the view was hidden
+      jobs.js  parse.js           terminal commands and tasks: which kind, progress, exit code
+      triggers/<group>.js         notice things in VS Code and call emit(id, cooldownSeconds)
+    webview/                      inside the view (ES modules)
+      main.js                     connects the parts, decides when to wake up
+      brain.js                    what he does next
+      body.js                     where he is: walking, falling, the walls
+      mouse.js  stage.js          input and output, the only files that touch the page
+      sprite.js                   the crab, palette, drawing primitives, pixel font
+      animations/
+        index.js                  registry; the only import used outside this folder
+        kit.js  props.js          shared helpers and shared pixel art: look here first
+        calm.js  interaction.js   idles; click, drag, land, walk
+        special/<theme>.js        random specials
+        events/<group>.js         reactions, same group names as lib/triggers
+        jobs/cargo/<command>.js   five scenes per command
+        jobs/{git,npm,task}.js    one scene each
+        jobs/{hud,results}.js     progress bar, verdicts
+    dev/                          build, test page, renderer
+
+`brain.js` and `body.js` know no browser and no clock, so the tests can run hours of his life in a second.
+
+## Recipes
+
+Each needs only the files named.
+
+**New random special:** add `{ id, label, ms, say?, path?, run(p, t) }` to a file in `animations/special/`.
+
+**New idle:** the same in `animations/calm.js`. At least 5 seconds, small movements, props within 21 pixels of
+his middle.
+
+**New reaction:** add the animation to `animations/events/<group>.js` and `emit('<id>', seconds)` to
+`lib/triggers/<group>.js`. A new group also goes into both `index.js` files. 4 seconds at most. Flags: `polite`
+(only interrupts calm idling, otherwise skipped), `stay` (replaces idling until an animation with `ends` plays).
+
+**New command tool:** recognise it in `lib/parse.js`, add `animations/jobs/<tool>.js`, list it in `jobs/index.js` and
+in `VERBS` in `jobs/hud.js`. Short everyday tools go into `BRIEF` in `brain.js`.
+
+## Drawing
+
+The picture is 64x52 with the ground at y=48. `run` gets a fresh pose for every frame: eyes, mouth, clawL/R, legs,
+dx, dy, bob, and `front`/`back` painters. Colours are the letter keys of `COLORS` in `sprite.js`; `null` rubs out.
+
+Speech bubbles are off by default, so an animation has to be understood without its text.

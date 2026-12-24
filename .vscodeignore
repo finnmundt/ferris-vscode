@@ -2,10 +2,8 @@
 **
 !package.json
 !README.md
+!CHANGELOG.md
 !LICENSE
-!extension.js
-!lib/**
-!media/icon.png
-!media/view.svg
-!media/webview/*.*
-!media/webview/animations/**/*.js
+!dist/*
+!media/*.png
+!media/*.svg

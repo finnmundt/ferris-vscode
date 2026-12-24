@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Ferris in boxes</title>
+<style>
+  body { font: 12px system-ui; background: #252526; color: #ccc; margin: 10px; }
+  form { display: flex; gap: 6px; margin-bottom: 10px; }
+  select[name=id] { width: 190px; }
+  #boxes { display: grid; grid-template-columns: repeat(3, max-content); gap: 10px; }
+  iframe { border: 1px solid #555; background: #1e1e1e; display: block; }
+  figure { margin: 0; }
+</style>
+<form>
+  <select name="id"></select>
+  <button name="act" value="play">Play</button>
+  <select name="kind"></select>
+  <button name="act" value="run">Run</button>
+  <button name="act" value="progress">Progress</button>
+  <button name="act" value="ok">OK</button>
+  <button name="act" value="fail">Fail</button>
+  <button name="act" value="gone">Close terminal</button>
+  <label>Place <select name="spot"><option value="0">left wall<option value="0.5" selected>middle<option value="1">right wall</select></label>
+  <label><input type="checkbox" name="built"> bundle</label>
+  <button name="act" value="reload">Reload</button>
+</form>
+<div id="boxes"></div>
+<script type="module">
+  import { CALM, SPECIALS, EVENTS, REACTIONS, WORK } from '/webview/animations/index.js';
+
+  const form = document.forms[0];
+  const boxes = document.getElementById('boxes');
+  for (const [name, list] of Object.entries({ idle: CALM, special: SPECIALS, click: REACTIONS, event: Object.values(EVENTS) })) {
+    const group = document.createElement('optgroup');
+    group.label = name;
+    group.append(...list.map((a) => new Option(`${a.id}: ${a.label}`, a.id)));
+    form.id.append(group);
+  }
+  form.kind.append(...Object.keys(WORK).map((kind) => new Option(kind)));
+
+  function load() {
+    boxes.replaceChildren(...[[170, 90], [300, 150], [300, 400]].flatMap(([width, height]) => [1, 2, 5].map((size) => {
+      const figure = document.createElement('figure');
+      const frame = document.createElement('iframe');
+      Object.assign(frame, { width, height, src: `/view?size=${size}&spot=${form.spot.value}${form.built.checked ? '&built' : ''}` });
+      figure.append(frame, `${width} × ${height}, ${size}x`);
+      return figure;
+    })));
+  }
+  load();
+
+  let id = 0;
+  window.act = (what, more) => {
+    const job = { id, kind: form.kind.value, state: 'running', phase: '', done: 0, total: 0, passed: 0, failed: 0, ...more };
+    if (what === 'run') job.id = ++id;
+    if (what === 'progress') Object.assign(job, { done: 1000, total: 1200 });
+    if (['ok', 'fail', 'gone'].includes(what)) job.state = what;
+    for (const { contentWindow } of document.querySelectorAll('iframe')) {
+      if (what === 'play') contentWindow.play(form.id.value, more?.stay);
+      else contentWindow.send({ type: 'job', job });
+    }
+  };
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    if (e.submitter.value === 'reload') load();
+    else window.act(e.submitter.value);
+  };
+</script>
+</html>

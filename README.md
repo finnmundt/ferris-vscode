@@ -54,7 +54,7 @@ Everything is read on your machine. Only the count of successful builds is store
 ## Development
 
     npm test
-    node dev/render.mjs sheet sheet.png   # every animation as a contact sheet
+    node dev/render.mjs sheet.png         # every animation as a contact sheet
     npm run package
 
 ## Credit
