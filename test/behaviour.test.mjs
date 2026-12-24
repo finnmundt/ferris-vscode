@@ -167,6 +167,7 @@ test('a server that keeps running stops neither idling nor reactions, and still 
 
 test('clicks: always a different reaction, two spin him, five make him dizzy', async () => {
   await open();
+  brain.specialAt = Infinity; // a click while he sleeps would startle him
   for (let i = 0; i < REACTIONS.length - 1; i++) {
     page.mouse('pointerdown', 210, 490);
     page.mouse('pointerup', 210, 490);
@@ -363,6 +364,83 @@ test('a throw ends softly, hard or dizzy, depending on how hard he hits', async 
   assert.equal(await thrown(40, -1.1), 'dizzy', 'against the wall');
 });
 
+test('he flies the way he was thrown, equally far at 60 and 120 Hz', async () => {
+  const thrown = async (fps, x, y) => {
+    await open({ width: 900, height: 400 });
+    page.fps = fps;
+    const from = [630, 380];
+    carry(400, (t) => [Math.max(0, t - 320) * x, -100 - Math.max(0, t - 320) * y], from)([80 * x, -100 - 80 * y]);
+    const start = page.at(2);
+    const thrownAt = page.now();
+    let [top, ms, last] = [start.ground, 0, start];
+    page.advance(3000, () => {
+      const at = page.at(2);
+      if (at.x !== last.x || at.ground !== last.ground) ms = page.now() - thrownAt;
+      last = at;
+      top = Math.min(top, at.ground);
+    });
+    return { along: last.x - start.x, rise: start.ground - top, ms };
+  };
+  const left = await thrown(60, -0.4, 0.4);
+  assert.ok(left.along < -100, JSON.stringify(left));
+  assert.ok(left.rise > 30, JSON.stringify(left));
+  assert.deepEqual(await thrown(60, 0.4, -0.4).then(({ along, rise }) => [along > 50, rise]), [true, 0], 'to the right and down');
+  const fast = await thrown(120, -0.4, 0.4);
+  assert.ok(Math.abs(fast.along - left.along) <= 6 && Math.abs(fast.rise - left.rise) <= 4 && Math.abs(fast.ms - left.ms) < 60, JSON.stringify([left, fast]));
+});
+
+test('holding still and letting go with a tremble is no throw', async () => {
+  await open({ width: 900 });
+  const from = [630, 480];
+  carry(1000, () => [0, 0], from);
+  page.mouse('pointermove', 640, 480);
+  page.advance(500);
+  const { x } = page.at(2);
+  page.mouse('pointermove', 642, 480);
+  page.advance(8);
+  page.mouse('pointermove', 645, 480);
+  page.mouse('pointerup', 645, 480);
+  page.advance(3000);
+  assert.ok(Math.abs(page.at(2).x - x - 5) < 8, `slid from ${x} to ${page.at(2).x}`);
+});
+
+test('carried around he stays inside the box, and he can be caught in the air', async () => {
+  await open();
+  page.mouse('pointerdown', 210, 480);
+  for (const [x, y] of [[-500, 480], [900, 480], [210, -900], [210, 2000]]) {
+    page.mouse('pointermove', x, y);
+    page.advance(20);
+    const at = page.at(2);
+    assert.ok(at.x >= 42 && at.x <= 258 && at.ground >= 44 && at.ground <= 496, `${x},${y}: ${JSON.stringify(at)}`);
+  }
+  page.mouse('pointermove', 210, 200);
+  page.mouse('pointerup', 210, 200);
+  page.advance(100);
+  const falling = page.at(2);
+  page.mouse('pointerdown', falling.x, falling.ground - 20);
+  page.advance(1000);
+  assert.ok(Math.abs(page.at(2).ground - falling.ground) < 4, 'held where he was caught');
+  page.mouse('pointermove', falling.x + 10, falling.ground - 20);
+  page.advance(20);
+  assert.ok(Math.abs(page.at(2).x - falling.x - 10) < 3, 'without a jump');
+});
+
+test('he is let go when the pointer gets lost', async () => {
+  const lost = [
+    () => page.mouse('pointercancel', 210, 300),
+    () => page.mouse('lostpointercapture', 210, 300),
+    () => page.fire('blur'),
+    () => page.mouse('pointermove', 210, 290, { buttons: 0 }),
+  ];
+  for (const lose of lost) {
+    await open();
+    carry(200, () => [0, -180]);
+    lose();
+    page.advance(3000);
+    assert.equal(page.at(2).ground, 496, String(lose));
+  }
+});
+
 test('resizing the box in mid-flight keeps him inside', async () => {
   await open();
   carry(300, (t) => [-t / 2, -t])([-150, -300]);
@@ -373,6 +451,18 @@ test('resizing the box in mid-flight keeps him inside', async () => {
   assert.ok(at.ground >= 44 && at.ground <= 86, `ground ${at.ground}`);
   page.advance(4000);
   assert.equal(page.at(2).ground, 86);
+});
+
+test('shaken dizzy he recovers before he shows how a command went', async () => {
+  await open();
+  run();
+  page.advance(5000);
+  const release = carry(1500, (t) => [zigzag(t, 260, 40), -100]);
+  run({ state: 'ok' });
+  release();
+  page.advance(6000);
+  const [dizzy, verdict] = ['dizzy', 'result-ok'].map((id) => log.find((e) => e.id === id)?.at);
+  assert.ok(verdict - dizzy > 2000, `${verdict} - ${dizzy}`);
 });
 
 test('a command that starts while he is carried is acted out once he is down', async () => {
@@ -444,7 +534,8 @@ test('while another window has the focus he sits still, but still reacts', async
   page.advance(5000);
   page.send({ type: 'focus', focused: true });
   page.advance(30000);
-  assert.ok(ids('calm').length || ids('special').length, 'awake again');
+  assert.ok(ids('calm').length, 'awake again');
+  assert.deepEqual(ids('special'), [], 'but no special the moment you are back');
 });
 
 test('reduced motion: he never moves through the box, and shows at most a picture per second', async () => {

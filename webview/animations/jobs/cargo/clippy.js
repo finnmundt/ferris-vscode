@@ -57,7 +57,7 @@ export default [
     front(p, (b, f) => {
       rect(b, f.cx - 5, f.top + 9, 5, 3, 'N'); set(b, f.cx - 1, f.top + 8, 'N');
       if (!card) dots(b, 9, ['W'], (i) => [f.cx - 8 - (i % 3) * 3, f.top + 5 + Math.floor(i / 3) * 3 + frame(t, 100)]);
-      else rect(b, f.cx + 14, f.top - 16 + frame(t, 250), 8, 11, 'Y');
+      else rect(b, f.cx + 14, f.top - 15 + frame(t, 250), 8, 10, 'Y');
     });
   } },
 ];

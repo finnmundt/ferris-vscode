@@ -4,7 +4,7 @@ const STROKE = 12; // px the pointer has to come back before it counts as a turn
 const QUICK = 300; // ms a stroke may take
 const TURNS = 4; // this many turns ...
 const WINDOW = 900; // ... within this many ms are shaking
-const PAUSE = 350; // ms without a turn end it
+const PAUSE = 450; // ms without a turn end it
 
 /** Watches one axis. Returns true whenever the pointer has turned back after a quick stroke. */
 function turns() {

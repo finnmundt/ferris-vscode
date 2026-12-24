@@ -7,10 +7,10 @@ import { broom } from '../../props.js';
 export default [
   { id: 'broom', label: 'Sweeping up', run(p, t) {
     const swing = wave(t, 450, 4);
-    grip(p, 1); p.lookX = 1; p.lookY = 1; p.dx = wave(t, 1800, 4);
+    grip(p, 1); p.lookX = 1; p.lookY = 1; p.dx = wave(t, 1800, 3) - 4;
     front(p, (b, f) => {
       broom(b, f, swing);
-      dots(b, 12, ['N', 'T'], (i) => [f.cx + 20 + swing + ((i * 5 + t / 50) % 14), GROUND - 1 - ((i * 7 + t / 90) % 8)]);
+      dots(b, 12, ['N', 'T'], (i) => [f.cx + 20 + swing + ((i * 5 + t / 50) % 8), GROUND - 1 - ((i * 7 + t / 90) % 8)]);
     });
   } },
   { id: 'mop', label: 'Mopping the floor', run(p, t) {
@@ -24,12 +24,12 @@ export default [
     });
   } },
   { id: 'vacuum', label: 'Vacuuming', run(p, t) {
-    p.dx = -8; grip(p, 2); p.lookX = 1; p.eyes = 'happy';
+    p.dx = -5; grip(p, 2); p.lookX = 1; p.eyes = 'happy';
     p.bob = frame(t, 90);
     front(p, (b, f) => {
       line(b, f.cx + 15, f.top + 6, f.cx + 22, GROUND - 4, 'D');
       rect(b, f.cx + 19, GROUND - 3, 7, 3, 'R');
-      rect(b, f.cx - 27 + 0, GROUND - 7, 8, 7, 'R'); line(b, f.cx - 19, GROUND - 4, f.cx - 13, f.top + 7, 'D');
+      rect(b, f.cx - 27, GROUND - 7, 8, 7, 'R'); line(b, f.cx - 19, GROUND - 4, f.cx - 13, f.top + 7, 'D');
       for (let i = 0; i < 9; i++) {
         const u = part(t + i * 170, 1500);
         set(b, 63 - u * (63 - f.cx - 24), 26 + ((i * 7) % 20) + u * (GROUND - 2 - 26 - ((i * 7) % 20)), i % 2 ? 'N' : 'T');

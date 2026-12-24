@@ -22,12 +22,12 @@ export default [
     grip(p, u < 0.3 ? -3 : 1);
     if (u > 0.7) happy(p);
     front(p, (b, f) => {
-      rect(b, 46, 28, 17, 20, 'N'); rect(b, 57, 19, 4, 9, 'D');
-      rect(b, 49, 35, 11, 9, 'E');
-      dots(b, 30, ['Y', 'O', 'R'], (i) => [50 + ((i * 7) % 9), 43 - ((i * 5 + t / 60) % 7)]);
-      for (let i = 0; i < 3; i++) disc(b, 59 + wave(t + i * 300, 900, 2), 17 - ((t / 110 + i * 5) % 9), 1, 'N');
-      if (u < 0.3) rect(b, f.cx + 14 + u * 36, f.top - 2 + u * 12, 4, 3, 'C');
-      if (u > 0.7) art(b, GOLD, 51, 19 + frame(t, 200));
+      rect(b, 46, 32, 17, 16, 'N'); rect(b, 57, 25, 4, 7, 'D');
+      rect(b, 49, 37, 11, 8, 'E');
+      dots(b, 30, ['Y', 'O', 'R'], (i) => [50 + ((i * 7) % 9), 44 - ((i * 5 + t / 60) % 6)]);
+      for (let i = 0; i < 3; i++) disc(b, 59 + wave(t + i * 300, 900, 2), 23 - ((t / 110 + i * 1.7) % 5), 1, 'N');
+      if (u < 0.3) rect(b, f.cx + 14 + u * 36, f.top + 1 + u * 12, 4, 3, 'C');
+      if (u > 0.7) art(b, GOLD, 48, 23 + frame(t, 200));
     });
   } },
   { id: 'cauldron', label: 'Stirring a cauldron', run(p, t) {
@@ -66,7 +66,7 @@ export default [
       rect(b, 54, 24, 2, y - 24, 'N'); rect(b, 49, y, 12, 4, 'N');
       rect(b, 49, GROUND - 6, 12, down ? 2 : 4, 'W');
       line(b, f.cx + 14, f.top + 4, 46, down ? 40 : 30, 'R');
-      if (u > 0.65) { text(b, '10', 48 + (u - 0.65) * 30, 18 + (1 - u) * 20, 'G'); }
+      if (u > 0.65) { text(b, '10', 48 + (u - 0.65) * 21, 18 + (1 - u) * 20, 'G'); }
     });
   } },
 ];

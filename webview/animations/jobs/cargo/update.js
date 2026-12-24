@@ -17,12 +17,13 @@ export default [
   } },
   { id: 'gearswap', label: 'Swapping an old gear', run(p, t) {
     aside(p, 9);
+    p.clip = true; // the old gear drops out of sight
     const u = part(t, 2600);
     grip(p, u < 0.5 ? -6 : -1);
     if (u > 0.7) happy(p);
     front(p, (b, f) => {
       rect(b, 46, 27, 17, 17, 'D');
-      if (u < 0.45) art(b, GEAR, 51 + u * 36, 32 + u * u * 80);
+      if (u < 0.45) art(b, GEAR, 51 + u * 10, 32 + u * u * 90);
       else art(b, GOLD, u < 0.7 ? f.cx + 15 + ((u - 0.45) / 0.25) * (51 - f.cx - 15) : 51, 32);
       if (u > 0.7) for (const [x, y] of [[48, 29], [61, 41], [61, 29]]) if (frame(t + x * 9, 200)) spark(b, x, y);
     });
@@ -35,7 +36,7 @@ export default [
     front(p, (b, f) => {
       rect(b, 46, 24, 17, 22, 'N');
       rect(b, 46, 24, Math.ceil(u * 17), 22, 'G');
-      const x = 46 + Math.floor(u * 14);
+      const x = 46 + Math.floor(u * 11);
       rect(b, x, y, 6, 4, 'W'); line(b, x, y + 2, f.cx + 15, f.top + 4, 'D');
       dots(b, 6, ['G'], (i) => [46 + i * 3, 46 + ((t / 70 + i * 2) % 3)]);
     });
@@ -55,12 +56,12 @@ export default [
   { id: 'satellite', label: 'Listening with a satellite dish', run(p, t) {
     aside(p); p.lookY = -1; grip(p, -3 + frame(t, 500));
     front(p, (b) => {
-      rect(b, 54, 36, 2, 12, 'N'); rect(b, 50, GROUND - 2, 10, 2, 'D');
-      for (let i = -6; i <= 6; i++) rect(b, 55 + i, 36 - Math.floor((i * i) / 6) - 2, 1, 3, 'W');
-      line(b, 55, 33, 51, 27, 'N'); disc(b, 51, 27, 1, 'R');
+      rect(b, 54, 40, 2, 8, 'N'); rect(b, 50, GROUND - 2, 10, 2, 'D');
+      for (let i = -6; i <= 6; i++) rect(b, 55 + i, 40 - Math.floor((i * i) / 6) - 2, 1, 3, 'W');
+      line(b, 55, 37, 51, 31, 'N'); disc(b, 51, 31, 1, 'R');
       for (let k = 0; k < 3; k++) {
-        const r = 4 + ((t / 90 + k * 5) % 15);
-        for (let a = 2.6; a < 4.4; a += 0.18) set(b, 51 + Math.cos(a) * r, 27 + Math.sin(a) * r, 'B');
+        const r = 4 + ((t / 90 + k * 3.3) % 10);
+        for (let a = 2.6; a < 4.4; a += 0.18) set(b, 51 + Math.cos(a) * r, 31 + Math.sin(a) * r, 'B');
       }
     });
   } },

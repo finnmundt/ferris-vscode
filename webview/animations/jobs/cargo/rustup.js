@@ -14,7 +14,7 @@ export default [
   } },
   { id: 'ladder', label: 'Climbing a ladder', run(p, t) {
     const u = part(t, 3600);
-    p.dy = -Math.round(clamp01(u * 1.4) * 13);
+    p.dy = -Math.round(clamp01(u * 1.4) * 8);
     p.legs = u < 0.72 ? (frame(t, 180) ? 'walk0' : 'walk1') : 'stand';
     p.clawL.y = u < 0.72 && frame(t, 180) ? -7 : -3; p.clawR.y = u < 0.72 && !frame(t, 180) ? -7 : -3;
     if (u > 0.72) { happy(p); claws(p, -8); }

@@ -22,7 +22,7 @@ export default [
       rect(b, 47, 28, 15, 15, 'B'); rect(b, 47, 33, 4, 5, null);
       const x = 36 + u * 11;
       rect(b, x, 33, 4, 5, u === 1 ? 'B' : 'Y');
-      if (u === 1) { box(b, 47, 33, 4, 5, 'W'); for (const [sx, sy] of [[45, 26], [63, 30]]) spark(b, sx, sy); }
+      if (u === 1) { box(b, 47, 33, 4, 5, 'W'); for (const [sx, sy] of [[45, 26], [62, 26]]) spark(b, sx, sy); }
     });
   } },
   { id: 'tower', label: 'Stacking blocks', run(p, t) {

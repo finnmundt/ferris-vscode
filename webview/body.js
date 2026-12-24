@@ -11,8 +11,8 @@ const STEP = 1 / 240; // flights advance in fixed steps, so they look the same o
 const GRAVITY = 1400;
 const AIR = 0.5; // share of the sideways speed left after a second in the air
 const FRICTION = 1000; // px/s lost per second of sliding
-const KEPT = { wall: 0.6, ceiling: 0.35, floor: 0.45 }; // share of the speed left after a bounce
-const TOO_SLOW = 120; // no more bouncing below this speed
+const KEPT = { wall: 0.6, ceiling: 0.35, floor: 0.55 }; // share of the speed left after a bounce
+const TOO_SLOW = 60; // no more bouncing below this speed
 const TOP_SPEED = 1100; // px per second
 
 const between = (a, b) => a + Math.random() * (b - a);
@@ -69,8 +69,15 @@ export class Body {
   /** From above the box, straight down. */
   enter() {
     this.throw(0, 0);
-    this.lift = Math.min(this.floor + 20 * this.scale, 180);
+    this.lift = this.floor + 20 * this.scale;
     this.#entering = true;
+  }
+
+  /** Carried to a place, as far as the box allows. */
+  hold(x, lift) {
+    this.x = this.clamp(x);
+    this.lift = Math.min(Math.max(0, lift), this.ceiling);
+    this.#entering = false;
   }
 
   throw(vx, vy) {
@@ -79,7 +86,6 @@ export class Body {
     this.vx = lo < hi ? limit(vx) : 0;
     this.vy = this.ceiling > 0 ? limit(vy) : 0;
     this.#owed = 0;
-    this.#entering = false;
   }
 
   /** On the floor at once. */

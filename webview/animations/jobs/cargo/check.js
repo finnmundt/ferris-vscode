@@ -1,6 +1,6 @@
 // Scenes while `cargo check` runs.
 
-import { W, set, rect, art } from '../../../sprite.js';
+import { W, GROUND, set, rect, art } from '../../../sprite.js';
 import { frame, wave, part, front, back, aside, grip, bothClaws, box, disc, dots } from '../../kit.js';
 import { GLASS } from '../../props.js';
 
@@ -53,7 +53,8 @@ export default [
       for (let x = f.cx + 20; x < W; x++) {
         const spread = (x - f.cx - 20) / 2 + 1;
         const mid = f.top + 4 + (aim * (x - f.cx - 20)) / 20;
-        for (let y = -spread; y <= spread; y++) set(b, x, mid + y, '#ffe98a55');
+        const glow = '#ffe98a' + (88 - Math.min(76, (x - f.cx - 20) * 5)).toString(16).padStart(2, '0'); // fades out
+        for (let y = -spread; y <= spread; y++) if (mid + y < GROUND) set(b, x, mid + y, glow);
       }
     });
     front(p, (b, f) => { rect(b, f.cx + 14, f.top + 3, 7, 3, 'N'); rect(b, f.cx + 19, f.top + 2, 2, 5, 'Y'); });

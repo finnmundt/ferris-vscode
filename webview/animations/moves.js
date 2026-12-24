@@ -64,7 +64,7 @@ export const FLYING = { id: 'flying', label: 'Flying', ms: Infinity, run(p, t, m
     front(p, (b, f) => dots(b, 5, DUST, (i) => [f.cx - ahead * (13 + i * 2 + frame(t, 60)), f.ground - 1 - ((i * 2 + frame(t, 60)) % 4)]));
     return;
   }
-  // claws and legs trail behind: up when he falls, back when he flies sideways
+  // his claws trail behind: up when he falls, to the rear when he flies sideways
   flail(p, t, 130);
   const trail = Math.round(Math.max(-9, Math.min(6, vy / 80)));
   p.clawL.y = trail + (ahead > 0 ? 1 : 0); p.clawR.y = trail + (ahead < 0 ? 1 : 0);

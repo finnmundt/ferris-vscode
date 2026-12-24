@@ -1,20 +1,23 @@
 // Games, tricks and showing off.
 
 import { GROUND, set, rect, art, line } from '../../sprite.js';
-import { frame, wave, clamp01, arc, front, back, happy, grip, bothClaws, ball, hat, confetti, sparkles } from '../kit.js';
-import { HEART } from '../props.js';
+import { frame, wave, clamp01, ramp, arc, front, back, happy, aside, grip, bothClaws, ball, box, disc, spark, dots, hat, confetti, sparkles } from '../kit.js';
+import { BABY } from '../props.js';
 
 const PARTY = ['...Y...', '...V...', '..VYV..', '..VVV..', '.VYVYV.', '.VVVVV.'];
 const SHADES = ['DDDDDDDDDDDDDDDD', 'DWDDDD....DWDDDD', '.DDDD......DDDD.'];
 const TOPHAT = ['.DDDDDD.', '.DDDDDD.', '.DDDDDD.', '.RRRRRR.', 'DDDDDDDD'];
-const CAMERA = ['..DD......', 'DDDDDDDDDD', 'DNNDDDDDRD', 'DNDDBBDDDD', 'DDDBBBBDDD', 'DDDDBBDDDD', 'DDDDDDDDDD'];
-const MAGNET = ['RRRRRRR', 'RR...RR', 'RR...RR', 'NN...NN'];
+const RABBIT = ['.W..W.', 'WP..PW', 'WP..PW', '.W..W.', '.WWWW.', 'WEWWEW', 'WWWWWW', 'WWPPWW', '.WWWW.'];
+const CAMERA = ['..NN......', 'NNNNNNNNNN', 'NWWNNNNNRN', 'NNNEEEENNN', 'NNNEBWENNN', 'NNNEBBENNN', 'NNNEEEENNN', 'NNNNNNNNNN'];
+const MAGNET = ['WW...WW', 'RR...RR', 'RR...RR', 'RRRRRRR', '.RRRRR.'];
 
 export default [
   { id: 'bubbles', label: 'Blowing bubbles', ms: 4500, run(p, t) {
     p.mouth = 'open';
     p.eyes = frame(t, 1500) ? 'happy' : 'open';
+    p.clawR.x = 5; grip(p, 4);
     front(p, (b, f) => {
+      box(b, f.cx + 2, f.top + 6, 5, 5, 'V');
       for (let i = 0; i < 5; i++) {
         if (t < i * 400) continue;
         const u = ((t - i * 400) % 2000) / 2000;
@@ -27,8 +30,8 @@ export default [
   } },
   { id: 'juggle', label: 'Juggling crates', ms: 4200, say: 'cargo juggle', run(p, t) {
     bothClaws(p, 0, -1, true);
-    p.clawL.y += frame(t, 250);
-    p.clawR.y += frame(t + 250, 250);
+    p.clawL.y -= frame(t, 180) * 4;
+    p.clawR.y -= frame(t + 180, 180) * 4;
     p.lookY = -1;
     front(p, (b, f) => {
       for (let i = 0; i < 3; i++) {
@@ -54,34 +57,57 @@ export default [
     happy(p);
     p.dy = arc((t % 500) / 500, 3);
   } },
-  { id: 'shades', label: 'Being cool', ms: 3800, say: 'memory safe. very cool.', run(p, t) {
-    const y = Math.min(4, Math.round(t / 120) - 8);
-    p.mouth = 'grin';
+  { id: 'shades', label: 'Too cool for explosions', ms: 5000, say: 'memory safe. very cool.', run(p, t) {
+    const bang = ramp(t, 2000, 2600);
+    p.mouth = t < 1500 ? 'smile' : 'grin';
     p.clawL.y = 2;
-    grip(p, -4);
-    front(p, (b, f) => art(b, SHADES, f.cx - 8, f.top + y));
-  } },
-  { id: 'magic', label: 'Top hat trick', ms: 4600, run(p, t) {
-    const off = t > 1400 && t < 3400;
-    if (off) {
-      p.clawR.y = -5;
-      p.eyes = 'happy';
-      front(p, (b, f) => {
-        art(b, ['RRRRRRRR', '.DDDDDD.', '.DDDDDD.', '.DDDDDD.'], f.cx + 12, f.top);
-        art(b, HEART, f.cx + 14, f.top - 6 - frame(t, 250) * 2);
-      });
-    } else hat(p, TOPHAT);
-    if (off) sparkles(p, t, 5);
-  } },
-  { id: 'selfie', label: 'Taking a selfie', ms: 3600, say: 'say "cheese"... or "cargo"', run(p, t) {
-    p.clawL.y = -2;
-    p.clawL.x = -1;
-    p.lookX = -1;
-    p.eyes = 'happy';
-    p.mouth = 'tongue';
+    grip(p, t < 1500 ? -4 : 0);
     front(p, (b, f) => {
-      art(b, CAMERA, f.cx - 26, f.top - 4);
-      if (t > 2200 && t < 2450) for (let i = 0; i < 60; i++) set(b, f.cx - 26 + ((i * 7) % 24), f.top - 12 + ((i * 11) % 22), 'W');
+      art(b, SHADES, f.cx - 8, f.top + Math.min(4, Math.round(t / 120) - 8));
+      if (t > 1500 && t < 1900) spark(b, f.cx + 6, f.top + 4, 'W');
+    });
+    if (!bang) return;
+    back(p, (b, f) => {
+      const fade = ramp(t, 3400, 4700);
+      [['R', 19], ['O', 14], ['Y', 9], ['W', 4]].forEach(([color, r]) => {
+        const size = Math.round(r * bang - fade * 19);
+        if (size > 0) for (const [x, y] of [[0, -3], [-10, 2], [10, 2]]) disc(b, f.cx + x, f.top + y, size * (x ? 0.7 : 1) | 0, color);
+      });
+      dots(b, 20, ['Y', 'N', 'R'], (i) => { const far = 8 + bang * 12 + ((i * 5 + t / 60) % 9); return [f.cx + Math.cos(i * 2.4) * far, f.top - Math.abs(Math.sin(i * 2.4)) * far]; });
+    });
+  } },
+  { id: 'magic', label: 'Top hat trick', ms: 5200, run(p, t) {
+    const off = t > 1300;
+    const out = Math.round(ramp(t, 2300, 2900) * 9);
+    if (!off) return hat(p, TOPHAT);
+    aside(p, 6);
+    grip(p, 3);
+    p.clawL.y = t < 2300 ? -7 + wave(t, 400, 2) : -3;
+    if (out) happy(p);
+    front(p, (b, f) => {
+      if (out) art(b, RABBIT.slice(0, out), f.cx + 17, f.top - 1 - out + (out === 9 && frame(t, 300) ? 1 : 0));
+      art(b, [...TOPHAT].reverse(), f.cx + 16, f.top - 1);
+      line(b, f.cx - 16, f.top + 5 + p.clawL.y, f.cx - 21, f.top - 5 + p.clawL.y, 'T');
+      spark(b, f.cx - 21, f.top - 6 + p.clawL.y, 'W');
+    });
+    if (t < 3400) sparkles(p, t, 5);
+  } },
+  { id: 'selfie', label: 'Taking a selfie', ms: 5000, say: 'say "cheese"... or "cargo"', run(p, t) {
+    const flash = t > 1700 && t < 2000;
+    const print = t > 2600;
+    p.clawL.y = -2; p.clawL.x = -1;
+    p.lookX = print ? 1 : -1;
+    p.eyes = print ? 'open' : 'happy';
+    p.mouth = print ? 'grin' : 'tongue';
+    if (print) grip(p, -2);
+    front(p, (b, f) => {
+      art(b, CAMERA, f.cx - 27, f.top - 4);
+      if (flash) for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6; line(b, f.cx - 22, f.top, f.cx - 22 + Math.cos(a) * 9, f.top + Math.sin(a) * 9, 'W'); }
+      if (print) {
+        // the photo: himself, very small
+        rect(b, f.cx + 13, f.top - 13, 13, 14, 'W'); rect(b, f.cx + 14, f.top - 12, 11, 9, 'B');
+        art(b, BABY, f.cx + 15, f.top - 11, { swap: { B: 'O', V: 'S', W: 'E' } });
+      }
     });
   } },
   { id: 'rave', label: 'Crab rave', ms: 7000, say: '🦀🦀🦀',
@@ -96,7 +122,7 @@ export default [
     p.mouth = 'open';
     confetti(p, t);
     back(p, (b) => {
-      for (let i = 0; i < 3; i++) line(b, 8 + i * 24, 0, 8 + i * 24 + wave(t + i * 400, 1600, 14), GROUND - 1, ['#ff4fd855', '#4fd8ff55', '#ffe14f55'][i]);
+      for (let i = 0; i < 3; i++) line(b, 8 + i * 24, 0, 8 + i * 24 + wave(t + i * 400, 1600, 7), GROUND - 1, ['#ff4fd855', '#4fd8ff55', '#ffe14f55'][i]);
     });
   } },
   { id: 'magnet', label: 'Magnet mishap', ms: 6000, run(p, t) {
@@ -104,11 +130,11 @@ export default [
     const stuck = t > 2600;
     if (stuck) { p.eyes = 'wide'; p.mouth = 'wavy'; p.dx = wave(t, 150, 1); }
     front(p, (b, f) => {
-      art(b, MAGNET, f.cx + 13, f.top - 9);
+      art(b, MAGNET, f.cx + 13, f.top - 8);
       for (let i = 0; i < 6; i++) {
         const u = clamp01((t - 400 - i * 300) / 900);
         const x = (i % 2 ? 2 : 60) + u * (f.cx + 14 + (i % 3) * 2 - (i % 2 ? 2 : 60));
-        rect(b, x, GROUND - 2 - u * (GROUND - 2 - (f.top - 4 + i)), 3, 2, i % 2 ? 'N' : 'D');
+        rect(b, x, GROUND - 2 - u * (GROUND - 2 - (f.top - 11 + i)), 3, 2, 'NYW'[i % 3]);
       }
     });
   } },

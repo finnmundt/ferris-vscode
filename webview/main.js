@@ -135,8 +135,7 @@ const receive = {
 
 window.addEventListener('message', ({ data, origin }) => {
   if (origin !== window.origin || !Object.hasOwn(receive, data?.type)) return;
-  receive[data.type](data, clock());
-  wake();
+  if (receive[data.type](data, clock()) !== false) wake();
 });
 window.addEventListener('resize', () => {
   measure();

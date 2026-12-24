@@ -1,6 +1,6 @@
 // You step away, come back, or have been at it for a long time. Triggered by lib/triggers/session.js.
 
-import { set, art } from '../../sprite.js';
+import { art, line } from '../../sprite.js';
 import { frame, wave, front, happy, bothClaws } from '../kit.js';
 import { ZED } from '../props.js';
 
@@ -23,6 +23,6 @@ export default [
     p.eyes = up ? 'closed' : 'happy'; p.mouth = up ? 'open' : 'smile';
     bothClaws(p, up ? 3 : -2, up ? -10 : -1, true);
     p.dy = up ? -2 : 0; p.bob = up ? 0 : 2;
-    front(p, (b, f) => { if (up) for (const x of [-23, 22]) for (let i = 0; i < 3; i++) set(b, f.cx + x, f.top - 8 - i * 2, 'W'); });
+    if (up) front(p, (b, f) => { for (const side of [-1, 1]) line(b, f.cx - 0.5 + side * 20.5, f.top - 6, f.cx - 0.5 + side * 22.5, f.top - 11, 'W'); });
   } },
 ];

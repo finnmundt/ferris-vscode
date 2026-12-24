@@ -199,6 +199,23 @@ test('errors count once they have settled', () => {
   assert.deepEqual(events(news()), ['errorsFixed']);
 });
 
+test('the page hears when the window gets or loses the focus', () => {
+  const { vscode, news, fromView } = start();
+  assert.equal(news().find((m) => m.type === 'state').focused, true);
+  vscode.window.state.focused = false;
+  vscode.window.onDidChangeWindowState.fire(vscode.window.state);
+  assert.deepEqual(news().filter((m) => m.type === 'focus'), [{ type: 'focus', focused: false }]);
+  fromView.fire({ type: 'ready' });
+  assert.equal(news().find((m) => m.type === 'state').focused, false);
+});
+
+test('reading without touching anything is not being away', () => {
+  const { news } = start();
+  news();
+  mock.timers.tick(20 * 60000); // the window stays active
+  assert.deepEqual(events(news()), []);
+});
+
 test('five quiet minutes make him doze, the next sign of you wakes him, an hour of work asks for a break', () => {
   const { vscode, news, fromView } = start();
   const { state } = vscode.window;

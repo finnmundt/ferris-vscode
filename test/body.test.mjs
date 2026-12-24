@@ -2,6 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Body, HALF, TALL } from '../webview/body.js';
+import { Brain } from '../webview/brain.js';
+import { W, defaultPose } from '../webview/sprite.js';
+import { FLYING, SHAKEN } from '../webview/animations/moves.js';
 
 function thrown({ width = 300, height = 400, scale = 2, x = 150, lift = 100, vx = 0, vy = 0 }) {
   const body = new Body();
@@ -32,6 +35,11 @@ test('he bounces several times, each time lower, then slides to a stop', () => {
   assert.ok(speeds.length >= 3, `${speeds.length} bounces`);
   speeds.slice(1).forEach((speed, i) => assert.ok(speed < speeds[i], speeds.join()));
   assert.ok(sliding > 0.1 && sliding < 1, `slides for ${sliding} s`);
+});
+
+test('in a box of the usual size he bounces more than once as well', () => {
+  const { hits } = fly(thrown({ height: 150, lift: 150 }));
+  assert.ok(hits.length >= 3, `${hits.length} bounces`);
 });
 
 test('walls and ceiling throw him back, slower than he came', () => {
@@ -87,4 +95,65 @@ test('he enters from above the box without hitting its ceiling', () => {
   assert.ok(body.lift > body.ceiling);
   const { hits } = fly(body);
   assert.ok(hits.every((h) => h.side === 'floor'));
+});
+
+// ---------- what he looks like meanwhile ----------
+
+const posed = (anim, t, ...motion) => {
+  const pose = defaultPose();
+  anim.run(pose, t, ...motion);
+  return pose;
+};
+
+test('a fast flight with room around him is a tumble, forwards', () => {
+  const turns = (motion) => posed(FLYING, 300, { vx: 900, vy: 0, room: true, sliding: false, ...motion }).turn;
+  assert.ok(turns({}) > 0);
+  assert.ok(turns({ vx: -900 }) < 0);
+  assert.equal(turns({ room: false }), 0);
+  assert.equal(turns({ vx: 300 }), 0);
+});
+
+test('he looks where he flies and slides on his bottom', () => {
+  const right = posed(FLYING, 300, { vx: 300, vy: -300, room: true, sliding: false });
+  assert.deepEqual([right.lookX, right.lookY], [1, 1]);
+  assert.equal(posed(FLYING, 300, { vx: -300, vy: 300, room: true, sliding: false }).lookX, -1);
+  const sliding = posed(FLYING, 300, { vx: 300, vy: 0, room: false, sliding: true });
+  assert.equal(sliding.legs, 'tuck');
+  assert.ok(sliding.bob > 0);
+});
+
+test('the longer he is shaken, the worse he looks', () => {
+  const looks = [500, 1500, 3000].map((t) => posed(SHAKEN, t));
+  assert.deepEqual(looks.map((p) => p.eyes), ['wide', 'dizzy', 'dizzy']);
+  assert.deepEqual(looks.map((p) => Boolean(p.tint)), [false, false, true]);
+});
+
+test('he is pressed flat against what he hits, for a moment, and never beyond the walls', () => {
+  /** Throws him and returns his pose right after the first hit and a little later. */
+  const hit = (options) => {
+    const body = thrown(options);
+    const brain = new Brain(body, 0, 0, () => {});
+    brain.grab(0);
+    brain.letGo(0, options.vx || 0, options.vy || 0);
+    const speed = () => Math.hypot(body.vx, body.vy);
+    for (let now = 16; now < 3000; now += 16) {
+      const before = speed();
+      brain.step(now, 0.016);
+      if (speed() < before - 40) return [brain.pose(now), brain.pose(now + 200), body];
+    }
+    throw new Error('he hit nothing');
+  };
+  const [left, later] = hit({ x: 100, lift: 200, vx: -1000, vy: 300 });
+  assert.ok(left.squash.wide < 1 && left.squash.px < W / 2);
+  assert.equal(later.squash, null);
+  assert.ok(hit({ x: 200, lift: 200, vx: 1000, vy: 300 })[0].squash.px > W / 2);
+
+  for (const x of [0, 300]) {
+    const [floor, , body] = hit({ x, lift: 300 });
+    const { wide, px } = floor.squash;
+    assert.ok(wide > 1.1);
+    // his left and right edge, in picture pixels from his middle
+    const [lo, hi] = [-HALF, HALF].map((edge) => (px - W / 2) * (1 - wide) + edge * wide);
+    assert.ok(body.x + lo * 2 >= -2 && body.x + hi * 2 <= 302, `${x}: ${body.x + lo * 2} to ${body.x + hi * 2}`);
+  }
 });

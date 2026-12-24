@@ -174,8 +174,9 @@ export class Brain {
       this.#waiting = [];
       if (now >= this.specialAt) this.specialAt = now + between(SPECIAL_EVERY);
     }
-    const calm = this.mode === 'walk' || (this.mode === 'anim' && this.#idling);
-    const free = calm || (this.mode === 'anim' && (SPECIALS.includes(this.anim) || this.anim.stay || this.anim.id === 'sleep'));
+    const standing = this.mode === 'anim';
+    const calm = this.mode === 'walk' || (standing && this.#idling);
+    const free = calm || (standing && (SPECIALS.includes(this.anim) || this.anim.stay || this.anim.id === 'sleep'));
     // polite reactions only ever interrupt calm moments, and are skipped otherwise
     if (event.polite ? calm : free && this.#body.lift === 0) this.play(event, now);
     else if (!event.polite && !event.stay) {
@@ -188,9 +189,9 @@ export class Brain {
     this.#resting = EVENTS[id] || null;
   }
 
-  /** News about a command: it began, got further, ended, or is 'gone' with its terminal. */
+  /** News about a command: it began, got further, ended, or is 'gone' with its terminal. False if nothing shows of it. */
   command(update, now) {
-    if (!this.present || !Object.hasOwn(WORK, update.kind)) return;
+    if (!this.present || !Object.hasOwn(WORK, update.kind)) return false;
     const job = this.#jobs.get(update.id);
     if (update.state === 'gone') {
       this.#jobs.delete(update.id);
@@ -206,7 +207,9 @@ export class Brain {
     } else {
       if (update.phase === 'running' && job.phase !== 'running') job.runsSince = now;
       Object.assign(job, update); // the scene reads its progress from here
+      return job.state !== 'running' || this.anim === job.shown;
     }
+    return true;
   }
 
   #act(job, now) {
@@ -362,6 +365,8 @@ export class Brain {
   attend(focused, now) {
     if (focused === this.focused) return;
     this.focused = focused;
+    // no special the moment you get back to work
+    if (now >= this.specialAt) this.specialAt = now + between(SPECIAL_EVERY);
     if (this.mode === 'walk' || (this.mode === 'anim' && this.#idling)) this.#next(now);
   }
 
@@ -373,7 +378,7 @@ export class Brain {
   /** Lets time pass: `dt` seconds of movement, and whatever decision is due. */
   step(now, dt) {
     if (this.mode === 'walk') {
-      if (this.#body.walk(dt) || !this.roam || this.#finished(now)) this.#next(now);
+      if (this.#body.walk(dt) || !this.roam || this.gentle || this.#finished(now)) this.#next(now);
     } else if (this.mode === 'fly') this.#flown(now, dt);
     else if (this.mode === 'drag') this.#held(now);
     else if (now >= this.due()) this.#decide(now);
@@ -396,8 +401,9 @@ export class Brain {
 
   /** When the first verdict is due. */
   #verdictDue() {
-    if (this.anim === this.#verdict) return Infinity;
-    return Math.min(...[...this.#jobs.values()].filter((job) => job.state !== 'running').map((job) => this.#verdictAt(job)));
+    if ([this.#verdict, LANDING, HARD_LANDING, DIZZY].includes(this.anim)) return Infinity; // it waits for these to end
+    const over = [...this.#jobs.values()].filter((job) => job.state !== 'running');
+    return Math.min(...over.map((job) => this.#verdictAt(job)));
   }
 
   #decide(now) {
@@ -428,13 +434,26 @@ export class Brain {
     const at = this.anim.path(Math.min(1, t / this.anim.ms));
     const blend = Math.min(1, t / 700);
     const [lo, hi] = body.range(left, right);
-    body.x = this.#from + (lo + at.x * (hi - lo) - this.#from) * blend;
+    const from = body.clamp(this.#from);
+    body.x = from + (lo + at.x * (hi - lo) - from) * blend;
     body.lift = at.y * body.flyRoom * blend;
     return true;
   }
 
   /** What he looks like right now. */
   pose(now) {
+    const pose = this.#posture(now);
+    const { squash: flat } = pose;
+    if (flat?.wide > 1) {
+      // squashed he is wider than usual: next to a wall he spreads the other way
+      const { x, width, scale } = this.#body;
+      const lacking = (room) => Math.max(0, HALF * flat.wide - room / scale) / (flat.wide - 1);
+      flat.px = (W - 1) / 2 + lacking(width - x) - lacking(x);
+    }
+    return pose;
+  }
+
+  #posture(now) {
     const pose = defaultPose();
     const t = now - this.since;
     if (this.mode === 'leave') {

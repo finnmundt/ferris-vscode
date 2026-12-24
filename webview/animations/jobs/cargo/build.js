@@ -54,7 +54,7 @@ export default [
       line(b, 47, GROUND - 14, 60, GROUND - 1, 'N');
       const y = GROUND - 13 + Math.floor(part(t, 2400) * 12);
       line(b, f.cx + 14, f.top + 6, 46, y, 'D');
-      dots(b, 10, ['Y', 'W', 'O'], (i) => [47 + ((i * 5 + t / 30) % 9) - 4, y + ((i * 7 + t / 45) % 9) - 3]);
+      dots(b, 10, ['Y', 'W', 'O'], (i) => [47 + ((i * 5 + t / 30) % 9) - 4, Math.min(GROUND - 1, y + ((i * 7 + t / 45) % 9) - 3)]);
     });
   } },
   { id: 'conveyor', label: 'Running the conveyor belt', run(p, t) {

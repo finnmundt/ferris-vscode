@@ -34,11 +34,12 @@ export default [
       const left = 14 - Math.floor(gone * 15);
       rect(b, 47, GROUND - 14, 14, left, 'B');
       rect(b, 49 + rub, GROUND - 17 + left, 9, 3, 'P');
-      dots(b, 10, ['P', 'N'], (i) => [46 + ((i * 7 + t / 50) % 18), GROUND - 1 - (i % 3)]);
+      dots(b, 10, ['P', 'N'], (i) => [46 + ((i * 7 + t / 50) % 17), GROUND - 1 - (i % 3)]);
     });
   } },
   { id: 'trapdoor', label: 'Opening a trapdoor', run(p, t) {
     aside(p); p.lookY = 1;
+    p.clip = true; // the crate falls through the floor
     const u = part(t, 2400);
     const open = u > 0.35 && u < 0.9;
     p.clawR.y = u > 0.25 && u < 0.45 ? 4 : -2;
@@ -46,12 +47,9 @@ export default [
     front(p, (b) => {
       line(b, 44, GROUND - 1, 44 + (u > 0.25 && u < 0.45 ? 3 : -3), GROUND - 7, 'N');
       rect(b, 49, GROUND - 1, 14, 1, open ? 'E' : 'C');
-      if (open) { line(b, 49, GROUND, 49, GROUND + 8, 'C'); line(b, 62, GROUND, 62, GROUND + 8, 'C'); }
+      if (open) { rect(b, 48, GROUND - 7, 1, 7, 'C'); rect(b, 63, GROUND - 7, 1, 7, 'C'); }
       const sink = Math.max(0, (u - 0.35) * 40);
-      if (u < 0.6) {
-        art(b, CRATE, 52, GROUND - 7 + sink);
-        rect(b, 52, GROUND, 8, 12, null);
-      }
+      if (u < 0.6) art(b, CRATE, 52, GROUND - 7 + sink);
     });
   } },
   { id: 'poof', label: 'Making a crate disappear', run(p, t) {
@@ -64,7 +62,7 @@ export default [
       if (u < 0.45) { art(b, CRATE, 50, GROUND - 8); dots(b, 6, ['Y', 'W'], (i) => [50 + ((i * 3 + t / 40) % 9), GROUND - 12 - (i % 3) * 2]); }
       else {
         const r = (u - 0.45) * 2;
-        for (let i = 0; i < 7; i++) disc(b, 54 + Math.cos(i) * r * 9, GROUND - 6 + Math.sin(i * 2) * r * 7 - r * 6, Math.max(0, Math.round(3 - r * 3)), i % 2 ? 'N' : 'W');
+        for (let i = 0; i < 7; i++) disc(b, 53 + Math.cos(i) * r * 9, GROUND - 6 + Math.sin(i * 2) * r * 7 - r * 6, Math.max(0, Math.round(3 - r * 3)), i % 2 ? 'N' : 'W');
       }
     });
   } },

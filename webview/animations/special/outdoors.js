@@ -1,20 +1,19 @@
 // Weather, nature and small visitors.
 
 import { W, GROUND, set, rect, art, line } from '../../sprite.js';
-import { frame, wave, clamp01, front, happy, aside, steps, flail, grip, claws, dots } from '../kit.js';
+import { frame, wave, clamp01, front, happy, aside, steps, flail, grip, claws, disc, dots } from '../kit.js';
+import { BABY } from '../props.js';
 
 const UMBRELLA = ['.........D.........', '......RRRRRRR......', '...RRRWWRRRWWRRR...', '.RRRWWWRRRRRWWWRRR.', 'RRRWWWRRRRRRRWWWRRR', 'R..R..R..R..R..R..R'];
 const WINGS_UP = ['VV...VV', 'VPV.VPV', '.VVKVV.', '..VKV..', '...K...'];
 const WINGS_DOWN = ['.......', '...K...', 'VVVKVVV', 'VPVKVPV', '.V...V.'];
 const FISH = ['.BBB..B', 'BEBBBBB', 'BBBBBBB', '.BBB..B'];
 const SNOWMAN = ['..DDD..', '.DDDDD.', '..WWW..', '..EWE..', '..WOW..', '.WWWWW.', 'WWWEWWW', 'WWWWWWW', '.WWWWW.'];
-const FLOWER = ['.P.P.', 'PPYPP', '.P.P.'];
 const CAN = ['..NNNN....', '.N....N...', 'BBBBBBB..B', 'BBBBBBBBB.', 'BBBBBBB...'];
 const FIRE = [['..R..', '.RYR.', 'RYYYR', 'CCCCC'], ['.R...', '.RYRR', 'RYYYR', 'CCCCC']];
 const CHEST = ['.CCCCCCCC.', 'CCCCYYCCCC', 'CYYYYYYYYC', 'CCCCYYCCCC', 'CCCCCCCCCC'];
 const GEM = ['.BBB.', 'BWBBB', '.BBB.', '..B..'];
 const SNAIL = ['...VVV....', '..VPPPV...', '..VPVPV.E.', '..VPPPV.T.', 'TTTTTTTTT.'];
-const BABY = ['.O..O.', 'O.OO.O', '.EOOE.', 'OOOOOO', '.K..K.'];
 
 export default [
   { id: 'umbrella', label: 'Rainy day', ms: 5000, run(p, t) {
@@ -59,27 +58,31 @@ export default [
     run(p, t) {
       happy(p);
       p.legs = 'tuck';
-      p.dy = -3;
+      p.dy = -7;
       p.clawL.y = -5 + wave(t, 800, 3); p.clawR.y = -5 - wave(t, 800, 3);
       front(p, (b, f) => {
-        rect(b, f.cx - 15, GROUND - 3, 30, 2, 'Y');
-        rect(b, f.cx - 12, GROUND - 2, 24, 1, 'R');
-        for (let x = -24; x < 24; x++) rect(b, f.cx + x, GROUND + wave(t + x * 70, 500, 2), 1, 5, x % 5 ? 'B' : 'W');
+        rect(b, f.cx - 15, GROUND - 7, 30, 2, 'Y');
+        rect(b, f.cx - 12, GROUND - 6, 24, 1, 'R');
+        for (let x = -24; x < 24; x++) { const y = GROUND - 3 + wave(t + x * 70, 900, 1.6); rect(b, f.cx + x, y, 1, GROUND + 2 - y, 'B'); set(b, f.cx + x, y, x % 5 ? 'B' : 'W'); }
       });
     } },
   { id: 'fishing', label: 'Fishing in the terminal', ms: 6500, say: 'gone fishing in stdout', run(p, t) {
-    p.clawR.y = -3;
-    p.lookX = 1;
-    const bite = t > 4200;
-    if (bite) { p.eyes = 'star'; p.mouth = 'grin'; }
+    aside(p, 11);
+    const bite = t > 4000;
+    p.clawR.y = bite ? -5 : -3;
+    if (bite) { p.eyes = 'star'; p.mouth = 'grin'; p.clawL.y = -6; }
     front(p, (b, f) => {
       const tipX = f.cx + 28;
       const tipY = f.top - 8;
+      const top = GROUND - 11;
       line(b, f.cx + 15, f.top + 6, tipX, tipY, 'C');
-      const hookY = bite ? Math.max(f.top, GROUND + 6 - (t - 4200) / 40) : GROUND + 6 + wave(t, 900, 1);
-      line(b, tipX, tipY, tipX, hookY, 'N');
+      rect(b, 39, top, 21, 11, 'N'); rect(b, 40, top + 2, 19, 8, 'E');
+      line(b, 42, top + 4, 43, top + 5, 'G'); set(b, 42, top + 6, 'G');
+      if (frame(t, 400)) rect(b, 45, top + 6, 3, 1, 'G');
+      if (!bite) { const x = 41 + ((t / 110) % 12); rect(b, x, top + 8, 4, 1, 'B'); }
+      const hookY = bite ? Math.max(f.top - 3, top + 6 - (t - 4000) / 40) : top + 5 + wave(t, 900, 1);
+      line(b, tipX, tipY, tipX, hookY, 'W');
       if (bite) art(b, FISH, tipX - 3, hookY);
-      else set(b, tipX - 1, hookY, 'N');
     });
   } },
   { id: 'snorkel', label: 'Snorkelling', ms: 6500,
@@ -101,19 +104,23 @@ export default [
     front(p, (b, f) => {
       const rows = Math.min(SNOWMAN.length, 1 + Math.floor(t / 450));
       art(b, SNOWMAN.slice(-rows), f.cx + 19, GROUND - rows);
-      dots(b, 22, ['W'], (i) => [(i * 19 + wave(t + i * 300, 1400, 3)) % W, (t / 90 + i * 11) % GROUND]);
+      dots(b, 22, ['W'], (i) => [(i * 19 + W + wave(t + i * 300, 1400, 3)) % W, (t / 90 + i * 11) % GROUND]);
     });
   } },
-  { id: 'garden', label: 'Gardening', ms: 7500, say: 'growing a tree... of crates', run(p, t) {
+  { id: 'garden', label: 'Growing a crate tree', ms: 7500, say: 'growing a tree... of crates', run(p, t) {
     aside(p, 7); p.lookY = 1;
     const watering = t < 4200;
     grip(p, -1);
     if (!watering) { happy(p); p.blush = true; }
     front(p, (b, f) => {
       const grown = Math.min(14, Math.floor(t / 320));
-      rect(b, f.cx + 23, GROUND - grown, 1, grown, 'G');
+      rect(b, f.cx + 23, GROUND - grown, 1, grown, grown < 14 ? 'G' : 'C');
       if (grown > 6) set(b, f.cx + 22, GROUND - 5, 'G');
-      if (grown >= 14) art(b, FLOWER, f.cx + 21, GROUND - 17);
+      if (grown >= 14) {
+        const crown = Math.min(5, 1 + Math.floor((t - 4480) / 130));
+        disc(b, f.cx + 23, GROUND - 17, crown, 'G');
+        if (crown === 5) for (const [x, y] of [[20, -19], [24, -21], [24, -16]]) { rect(b, f.cx + x, GROUND + y, 3, 3, 'C'); set(b, f.cx + x + 1, GROUND + y + 1, 'T'); }
+      }
       rect(b, f.cx + 20, GROUND - 2, 7, 2, 'C');
       if (watering) {
         art(b, CAN, f.cx + 9, f.top - 2);
@@ -161,8 +168,9 @@ export default [
       p.lookX = 1; p.lookY = 1; p.blush = true;
       if (t > 2500) { p.mouth = 'grin'; p.eyes = t % 2000 > 1500 ? 'happy' : 'open'; }
       front(p, (b, f) => {
-        art(b, BABY, Math.min(66 - t / 60, f.cx + 17), GROUND - 5 - (frame(t, 200) && t < 3000 ? 1 : 0));
-        if (t > 3500) art(b, ['R.R', 'RRR', '.R.'], f.cx + 18, GROUND - 14 - frame(t, 400));
+        const x = Math.max(66 - t / 60, f.cx + 17);
+        art(b, BABY, x, GROUND - 7 - (frame(t, 200) && t < 3000 ? 1 : 0));
+        if (t > 3500) art(b, ['R.R', 'RRR', '.R.'], x + 3, GROUND - 15 - frame(t, 400));
       });
     } },
 ];

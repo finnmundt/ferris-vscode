@@ -121,7 +121,7 @@ export function floaters(p, t, rows, { count = 3, period = 1800, spread = 20, ri
 
 export function confetti(p, t) {
   front(p, (b) => dots(b, 28, ['R', 'Y', 'G', 'B', 'V', 'P'], (i) => [
-    (i * 23) % W + wave(t + i * 99, 700, 2),
+    2 + ((i * 23) % (W - 4)) + wave(t + i * 99, 700, 2),
     ((t / 45 + i * 17) % (GROUND - 4)) + 4,
   ]));
 }

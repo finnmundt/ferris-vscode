@@ -10,10 +10,13 @@ const PIGEON = ['....NN.', '.WW.NEY', 'WWWNNN.', '.NNNNN.', '..R.R..'];
 export default [
   { id: 'rocket', label: 'Launching a rocket', run(p, t) {
     aside(p, 8); p.lookY = -1;
-    const go = t > 1400;
+    const airborne = (t % 2900) - 1200;
+    const go = airborne > 0;
     p.mouth = go ? 'open' : 'flat';
     if (go) p.clawL.y = -7;
-    front(p, (b, f) => rocket(b, f.cx + 20, t, go, go ? ((t - 1400) % 2400) / 55 : 0));
+    // it curves away to the right, below the progress bar
+    const rise = go ? airborne / 55 : 0;
+    front(p, (b, f) => rocket(b, f.cx + 20 + (rise / 5.4) ** 2, t, go, rise));
   } },
   { id: 'bottle', label: 'Sending a message in a bottle', run(p, t) {
     aside(p);
@@ -24,7 +27,7 @@ export default [
       for (let x = 43; x < 64; x++) rect(b, x, GROUND - 4 + wave(t + x * 80, 700, 1), 1, 5, x % 6 ? 'B' : 'W');
       const v = clamp01((u - 0.25) / 0.3);
       if (u < 0.25) art(b, BOTTLE, f.cx + 15, f.top - 6);
-      else art(b, BOTTLE, f.cx + 15 + v * (50 - f.cx - 15) + Math.max(0, u - 0.55) * 26, v < 1 ? f.top - 6 - Math.sin(v * Math.PI) * 10 + v * (GROUND - f.top) : GROUND - 6 + wave(t, 700, 1));
+      else art(b, BOTTLE, f.cx + 15 + v * (50 - f.cx - 15) + Math.max(0, u - 0.55) * 22, v < 1 ? f.top - 6 - Math.sin(v * Math.PI) * 10 + v * (GROUND - f.top) : GROUND - 6 + wave(t, 700, 1));
     });
   } },
   { id: 'pigeon', label: 'Sending a carrier pigeon', run(p, t) {
@@ -49,7 +52,7 @@ export default [
       const x = f.cx + 15;
       for (let i = 0; i < 9; i++) rect(b, x + i, f.top + 2 - Math.floor(i / 2), 1, 4 + (Math.floor(i / 2) * 2), i === 8 ? 'W' : 'R');
       for (let k = 0; k < 3; k++) {
-        const r = 4 + ((t / 70 + k * 5) % 14);
+        const r = 4 + ((t / 70 + k * 4.3) % 13);
         for (let a = -0.8; a <= 0.8; a += 0.2) set(b, x + 9 + Math.cos(a) * r, f.top + 3 + Math.sin(a) * r, 'Y');
       }
     });

@@ -12,7 +12,7 @@ export default [
     p.eyes = 'angry'; p.mouth = 'flat';
     front(p, (b, f) => {
       art(b, WATCH, f.cx + 17, f.top - 8);
-      for (let i = 0; i < 4; i++) rect(b, f.cx - 30 + ((i * 5 - t / 40) % 8), f.top + 2 + i * 3, 5, 1, 'N');
+      for (let i = 0; i < 4; i++) rect(b, f.cx - 27 + ((i * 3 - t / 40) % 5), f.top + 2 + i * 3, 5, 1, 'N');
     });
   } },
   { id: 'speedometer', label: 'Pushing the speedometer', run(p, t) {
@@ -32,7 +32,7 @@ export default [
   } },
   { id: 'snailrace', label: 'Racing a snail', run(p, t) {
     const u = part(t, 3600);
-    p.dx = Math.round(-14 + u * 24);
+    p.dx = Math.round(-11 + u * 21);
     steps(p, t, 80);
     p.lookX = 1; p.mouth = 'grin';
     claws(p, -3);
@@ -61,7 +61,7 @@ export default [
     const go = u > 0.55;
     p.dx = go ? Math.round(clamp01((u - 0.55) * 4) * 10) - 8 : -8;
     p.lookX = 1;
-    if (go) { jog(p, t, 70); back(p, (b, f) => { for (let i = 0; i < 5; i++) rect(b, f.cx - 30 - i, f.top + 1 + i * 3, 12, 1, i % 2 ? 'O' : 'Y'); }); }
+    if (go) { jog(p, t, 70); back(p, (b, f) => { for (let i = 0; i < 5; i++) rect(b, f.cx - 24 + (i % 3), f.top + 1 + i * 3, 12, 1, i % 2 ? 'O' : 'Y'); }); }
     else { p.bob = 3; p.eyes = 'angry'; p.mouth = 'flat'; p.legs = 'tuck'; }
     front(p, (b) => {
       rect(b, 52, 20, 11, 7, 'D');

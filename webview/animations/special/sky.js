@@ -4,10 +4,10 @@ import { W, GROUND, set, rect, art, line } from '../../sprite.js';
 import { frame, wave, clamp01, front, back, happy, aside, steps, flail, grip, claws, dots } from '../kit.js';
 
 const BALLOON = ['.RRRR.', 'RRWRRR', 'RWRRRR', 'RRRRRR', 'RRRRRR', '.RRRR.', '..RR..'];
-const FLAME = ['.YY.', 'YRRY', '.RY.', '..R.'];
+const FLAME = ['YWWY', 'YYYY', 'RYYR', '.RYR', '.RR.', '..R.'];
 const PLANE = ['W......', 'WWW....', '.WWWWWW', '..NWW..', '...W...'];
 const SAUCER = ['......BBBB......', '....BBWWBBBB....', '..NNNNNNNNNNNN..', 'NNYNNYNNYNNYNNNN', '..DDDDDDDDDDDD..'];
-const TELESCOPE = ['.......NN', '.....NNNN', '...NNNN..', 'DNNNN....', 'DDN......', '..C......', '.C.C.....', 'C...C....'];
+const TELESCOPE = ['........WWN', '......WWWWN', '....WWWWWN.', '.NNWWWWN...', 'NNNWWN.....', '.NNN.......', '...C.......', '..CCC......', '..C.C......', '.C...C.....', '.C...C.....'];
 
 export default [
   { id: 'balloon', label: 'Floating with a balloon', ms: 7000,
@@ -31,10 +31,10 @@ export default [
       claws(p, -4 + wave(t, 500, 2));
       back(p, (b, f) => {
         for (const x of [-12, 9]) {
-          rect(b, f.cx + x, f.top + 1, 4, 9, 'N');
+          rect(b, f.cx + x, f.top - 3, 4, 13, 'N'); rect(b, f.cx + x + 1, f.top - 4, 2, 1, 'R');
         }
       });
-      front(p, (b, f) => { for (const x of [-12, 9]) art(b, FLAME, f.cx + x, f.top + 12 + frame(t, 90)); });
+      front(p, (b, f) => { for (const x of [-12, 9]) art(b, FLAME.slice(frame(t, 90)), f.cx + x, f.top + 10); });
     } },
   { id: 'parachute', label: 'Parachute jump', ms: 7600,
     path: (u) => ({ x: clamp01(0.12 + u * 0.76 + Math.sin(u * 14) * 0.07), y: u < 0.12 ? u / 0.12 : 1 - (u - 0.12) / 0.88 }),
@@ -71,7 +71,7 @@ export default [
     back(p, (b) => {
       for (let i = 0; i < 4; i++) {
         const u = ((t + i * 500) % 1800) / 1800;
-        const x = 8 + ((i * 17 + Math.floor((t + i * 500) / 1800) * 13) % 48);
+        const x = 11 + ((i * 17 + Math.floor((t + i * 500) / 1800) * 13) % 42);
         if (u < 0.35) rect(b, x, 34 - u * 70, 1, 3, 'Y');
         else {
           const r = (u - 0.35) * 16;
@@ -96,7 +96,8 @@ export default [
       const beamed = t > 1700 && t < 6400;
       if (beamed) { flail(p, t, 130); claws(p, -6 + wave(t, 500, 3)); }
       if (t > 6600) happy(p);
-      if (t < 6600) {
+      const leaving = Math.max(0, (t - 6600) / 40);
+      if (leaving < 14) {
         back(p, (b, f) => {
           if (!beamed) return;
           for (let y = 9; y < GROUND; y++) {
@@ -104,25 +105,25 @@ export default [
             for (let x = -half; x < half; x++) if ((Math.round(x) + y + frame(t, 120)) % 3 === 0) set(b, f.cx + x, y, '#7fe7ff66');
           }
         });
-        front(p, (b, f) => art(b, SAUCER, f.cx - 8, 3 + wave(t, 700, 2)));
+        front(p, (b, f) => art(b, SAUCER, f.cx - 8, 3 + wave(t, 700, 2) - leaving));
       }
     } },
-  { id: 'levitate', label: 'Meditating', ms: 9000,
+  { id: 'levitate', label: 'Meditating', ms: 8000,
     path: (u) => ({ x: 0.5, y: Math.sin(clamp01((u - 0.1) / 0.8) * Math.PI) * 0.45 + (u > 0.1 && u < 0.9 ? Math.sin(u * 40) * 0.015 : 0) }),
     run(p, t) {
       p.eyes = 'closed'; p.mouth = 'smile'; p.legs = 'tuck';
       claws(p, 3, false);
       back(p, (b, f) => {
-        dots(b, 16, ['V', 'B', 'W'], (i) => [f.cx + Math.cos(t / 900 + (i * 6.283) / 16) * 22, f.top + 6 + Math.sin(t / 900 + (i * 6.283) / 16) * 13]);
+        dots(b, 16, ['V', 'B', 'W'], (i) => [f.cx + Math.cos(t / 900 + (i * 6.283) / 16) * 23, f.top + 4 + Math.sin(t / 900 + (i * 6.283) / 16) * 12]);
       });
     } },
-  { id: 'telescope', label: 'Stargazing', ms: 8500, run(p, t) {
-    aside(p, 6); p.lookY = -1;
+  { id: 'telescope', label: 'Stargazing', ms: 8000, run(p, t) {
+    aside(p, 9); p.lookY = -1;
     if (t > 5000) { p.eyes = 'star'; p.mouth = 'open'; }
     back(p, (b) => {
       for (let i = 0; i < 18; i++) if (t > i * 150 && frame(t + i * 230, 500, 4)) set(b, (i * 23) % W, (i * 13) % 26, i % 4 ? 'W' : 'Y');
       if (t > 5000 && t < 6200) { const u = (t - 5000) / 1200; line(b, 4 + u * 46, 2 + u * 14, 10 + u * 46, 4 + u * 14, 'Y'); }
     });
-    front(p, (b, f) => art(b, TELESCOPE, f.cx + 12, GROUND - 9));
+    front(p, (b, f) => art(b, TELESCOPE, f.cx + 15, GROUND - 11));
   } },
 ];

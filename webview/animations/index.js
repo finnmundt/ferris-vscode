@@ -18,6 +18,7 @@ import editing from './events/editing.js';
 import files from './events/files.js';
 import theme from './events/theme.js';
 import builds from './events/builds.js';
+import extensions from './events/extensions.js';
 
 export { CALM, STILL, REACTIONS };
 export { WALK, DRAGGED, SHAKEN, FLYING, LANDING, HARD_LANDING, DIZZY } from './moves.js';
@@ -28,5 +29,5 @@ export const SPECIALS = [...moves, ...daily, ...rust, ...fun, ...outdoors, ...sk
 
 /** Reactions to what you do in VS Code, by id. */
 export const EVENTS = Object.fromEntries(
-  [...problems, ...git, ...debug, ...session, ...editing, ...files, ...theme, ...builds].map((a) => [a.id, a]),
+  [...problems, ...git, ...debug, ...session, ...editing, ...files, ...theme, ...builds, ...extensions].map((a) => [a.id, a]),
 );

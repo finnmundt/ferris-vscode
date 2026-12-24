@@ -16,9 +16,12 @@ test('git commits, pushes, conflicts and branch switches are told apart', () => 
   assert.deepEqual(changes(at({ upstream: false }), at({ upstream: false, commit: 'b', parents: ['a'] })), ['commit']);
   assert.deepEqual(changes(at({ ahead: 2 }), at()), ['push']);
   assert.deepEqual(changes(at({ upstream: false }), at()), ['push']);
-  assert.deepEqual(changes(at({ behind: 1 }), at({ commit: 'b' })), [], 'a pull is not a commit');
+  assert.deepEqual(changes(at({ behind: 1 }), at({ commit: 'b' })), ['pull']);
+  assert.deepEqual(changes(at({ ahead: 1, behind: 1 }), at({ commit: 'b', ahead: 2 })), ['pull'], 'with a merge commit');
   assert.deepEqual(changes(at(), at({ branch: 'topic', commit: 'b' })), ['branch']);
   assert.deepEqual(changes(at(), at({ conflicts: 2 })), ['conflict']);
+  assert.deepEqual(changes(at({ conflicts: 2 }), at({ conflicts: 1 })), []);
+  assert.deepEqual(changes(at({ conflicts: 1 }), at()), ['conflictSolved']);
   assert.deepEqual(changes(at(), at({ behind: 3 })), [], 'a fetch is nothing');
 });
 

@@ -23,7 +23,7 @@ export const COLORS = {
   V: '#9b6bff',
   C: '#7a4a21', // brown
   N: '#8b95a1', // grey
-  D: '#2f3640', // dark grey
+  D: '#4a5563', // dark grey, still visible on a dark theme
   T: '#d9c7a3', // tan
 };
 
@@ -106,7 +106,7 @@ const SHELL = [
   '.....KKKKKKKKKKKKKK.....',
 ];
 
-const CLAW_OPEN = [
+export const CLAW_OPEN = [
   '.KK...KK.',
   'KOOK.KOOK',
   'KLOK.KOOK',

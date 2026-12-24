@@ -1,7 +1,7 @@
-// Opening Cargo.toml or a README; creating, renaming and deleting files. Triggered by lib/triggers/files.js.
+// Opening Cargo.toml, a README or a file with secrets; creating, renaming and deleting files. Triggered by lib/triggers/files.js.
 
-import { GROUND, set, rect, art, line } from '../../sprite.js';
-import { frame, clamp01, front, happy, aside, grip, bothClaws } from '../kit.js';
+import { GROUND, set, rect, art, line, text } from '../../sprite.js';
+import { frame, clamp01, front, happy, aside, grip, bothClaws, box } from '../kit.js';
 import { CRATE, BOOK, SPECS } from '../props.js';
 
 export default [
@@ -22,8 +22,25 @@ export default [
     p.lookX = [-1, 0, 1][Math.floor(t / 300) % 3];
     bothClaws(p, 5, 4); p.clawL.open = false; p.clawR.open = false;
     front(p, (b, f) => {
-      art(b, SPECS, f.cx - 6, f.top + 3);
-      art(b, BOOK, f.cx - 6, f.top + 10);
+      art(b, SPECS, f.cx - 7, f.top + 3);
+      art(b, BOOK, f.cx - 7, f.top + 9);
+      if (t % 1100 > 900) line(b, f.cx - 1, f.top + 14, f.cx + 2, f.top + 7, 'W'); // turns a page
+    });
+  } },
+  { id: 'secrets', label: 'Not looking at your secrets', ms: 3200, polite: true, run(p, t) {
+    const covered = t > 250 && t < 2700;
+    const peeks = t > 1300 && t < 1900;
+    p.mouth = covered ? 'flat' : 'smile';
+    if (covered) {
+      p.eyes = 'none';
+      p.clawL.x = 12; p.clawL.y = 1; p.clawL.open = false;
+      p.clawR.x = peeks ? 5 : 12; p.clawR.y = peeks ? 4 : 1; p.clawR.open = false;
+    }
+    front(p, (b, f) => {
+      if (covered && peeks) { rect(b, f.cx + 3, f.top + 3, 4, 4, 'E'); set(b, f.cx + 4, f.top + 3, 'W'); }
+      const y = f.top - 14;
+      box(b, f.cx - 3, y, 7, 6, 'N');
+      rect(b, f.cx - 5, y + 5, 11, 7, 'Y'); rect(b, f.cx, y + 7, 1, 3, 'D');
     });
   } },
   { id: 'created', label: 'Unpacking a new file', ms: 2800, say: 'fresh file!', run(p, t) {
@@ -47,22 +64,22 @@ export default [
     front(p, (b, f) => {
       rect(b, 46, GROUND - 14, 17, 14, 'C'); rect(b, 46, GROUND - 14, 17, 2, 'T');
       const off = clamp01((t - 300) / 600);
-      if (off < 1) rect(b, 49, GROUND - 9 - off * 12, 11, 5, 'N');
+      if (off < 1) { rect(b, 49, GROUND - 10 - off * 12, 11, 7, 'N'); text(b, 'A', 53, GROUND - 9 - off * 12, 'D'); }
       const on = clamp01((t - 900) / 600);
-      if (on) rect(b, f.cx + 14 + on * (49 - f.cx - 14), f.top + 2 + on * (GROUND - 9 - f.top - 2), 11, 5, 'W');
-      if (stuck) line(b, 51, GROUND - 7, 57, GROUND - 7, 'D');
+      if (on) {
+        const [x, y] = [f.cx + 14 + on * (35 - f.cx), f.top + 1 + on * (GROUND - 11 - f.top)];
+        rect(b, x, y, 11, 7, 'W'); text(b, 'B', x + 4, y + 1, 'R');
+      }
     });
   } },
   { id: 'deleted', label: 'Burying a box', ms: 3000, say: 'rest in bytes', run(p, t) {
     aside(p, 8); p.lookY = 1;
+    p.clip = true; // the box sinks into the ground
     const sunk = clamp01((t - 300) / 900);
     grip(p, t < 1600 ? 3 - frame(t, 250) * 5 : -1);
     p.eyes = t > 1800 ? 'closed' : 'open'; p.mouth = 'flat';
     front(p, (b) => {
-      if (sunk < 1) {
-        art(b, CRATE, 51, GROUND - 7 + sunk * 8);
-        rect(b, 51, GROUND, 8, 8, null);
-      }
+      if (sunk < 1) art(b, CRATE, 51, GROUND - 7 + sunk * 8);
       const heap = Math.floor(clamp01((t - 900) / 700) * 5);
       for (let i = 0; i < heap; i++) rect(b, 48 + i, GROUND - 1 - i, 14 - i * 2, 1, 'C');
       if (t > 1800) { rect(b, 54, GROUND - 16, 2, 11, 'N'); rect(b, 51, GROUND - 13, 8, 2, 'N'); }

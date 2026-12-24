@@ -10,7 +10,7 @@ export const VERBS = {
   fix: 'FIX', search: 'SEARCH', rustc: 'RUSTC', rustup: 'RUSTUP', cargo: 'CARGO', git: 'GIT', npm: 'NPM', task: 'TASK',
 };
 
-/** The progress bar and its label, drawn in pixels above Ferris. */
+/** Draws the bar over everything else. `fraction` is null as long as the end is not in sight. */
 export function hud(p, t, { label, fraction, color = 'O' }) {
   front(p, (b) => {
     const wide = Math.max(textWidth(label) + 4, 36);
@@ -34,5 +34,7 @@ export function jobLabel(job) {
   if (job.state === 'stopped') return `${verb} STOP`;
   if (job.phase === 'running') return 'RUNNING';
   if (job.phase === 'download') return 'FETCHING';
-  return job.total ? `${verb} ${job.done}/${job.total}` : verb;
+  if (!job.total) return verb;
+  const count = `${verb} ${job.done}/${job.total}`;
+  return textWidth(count) + 4 <= W ? count : `${verb} ${Math.floor((job.done / job.total) * 100)}%`;
 }

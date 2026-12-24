@@ -6,7 +6,7 @@ import { frame, wave, part, front, back, happy, aside, grip, jog, disc, spark } 
 export default [
   { id: 'jogging', label: 'Jogging', run(p, t) {
     jog(p, t);
-    front(p, (b, f) => { for (let i = 0; i < 4; i++) rect(b, f.cx - 30 + ((i * 5 - t / 40) % 8), f.top + 2 + i * 3, 5, 1, 'N'); });
+    front(p, (b, f) => { for (let i = 0; i < 4; i++) rect(b, f.cx - 27 + ((i * 3 - t / 40) % 5), f.top + 2 + i * 3, 5, 1, 'N'); });
   } },
   { id: 'unicycle', label: 'Riding a unicycle', run(p, t) {
     p.dy = -8; p.legs = 'tuck'; p.dx = wave(t, 1500, 7);
@@ -39,7 +39,7 @@ export default [
       rect(b, 46, 26, 17, 17, pressed ? 'G' : 'D');
       for (let i = 0; i < 9; i++) rect(b, 51 + i, 30 + i / 2, 1, 9 - i, 'W');
       rect(b, 53, 43, 3, 5, 'N');
-      if (pressed) for (const [x, y] of [[44, 24], [63, 24], [44, 44], [63, 44]]) spark(b, x, y);
+      if (pressed) for (const [x, y] of [[44, 24], [62, 24], [44, 44], [62, 44]]) spark(b, x, y);
     });
   } },
   { id: 'toytrain', label: 'Riding a toy train', run(p, t) {

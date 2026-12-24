@@ -45,7 +45,8 @@ One rule: installing the `.vsix` is the only step a user ever takes. Never patch
 
 Each needs only the files named.
 
-**New random special:** add `{ id, label, ms, say?, path?, run(p, t) }` to a file in `animations/special/`.
+**New random special:** add `{ id, label, ms, say?, path?, run(p, t) }` to a file in `animations/special/`. 3 to 8
+seconds, most of them no longer than 6.
 
 **New idle:** the same in `animations/calm.js`. At least 5 seconds, small movements, props within 21 pixels of
 his middle. Idles get a new picture every 240 ms at most (`every`), so give what moves a multiple of that.
@@ -63,5 +64,9 @@ in `VERBS` in `jobs/hud.js`. Short everyday tools go into `BRIEF` in `brain.js`.
 
 The picture is 64x52 with the ground at y=48. `run` gets a fresh pose for every frame: eyes, mouth, clawL/R, legs,
 dx, dy, bob, and `front`/`back` painters. Colours are the letter keys of `COLORS` in `sprite.js`; `null` rubs out.
+
+Nothing may be cut off: at the sides, at the top, more than a pixel or two below the ground. Scenes of commands stay
+out of the 17 rows of the progress bar as well. If something sinks into the ground, set `p.clip`; if it enters or
+leaves the picture, add it with its reason to the list in `test/edges.test.mjs`.
 
 Speech bubbles are off by default, so an animation has to be understood without its text.

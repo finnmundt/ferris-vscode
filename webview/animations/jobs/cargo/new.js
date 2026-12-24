@@ -17,8 +17,11 @@ export default [
       art(b, CRATE, f.cx + 18, GROUND - 6);
       if (!open) return;
       rect(b, f.cx + 16, GROUND - 9, 4, 2, 'C'); rect(b, f.cx + 24, GROUND - 9, 4, 2, 'C');
-      const up = Math.min(12, ((t % 2600) - 900) / 80);
-      rect(b, f.cx + 21, GROUND - 7 - up, 1, 5, 'G'); set(b, f.cx + 20, GROUND - 6 - up, 'G'); set(b, f.cx + 22, GROUND - 7 - up, 'G');
+      const up = Math.min(12, Math.floor(((t % 2600) - 900) / 80));
+      const top = GROUND - 7 - up;
+      rect(b, f.cx + 21, top, 1, up + 1, 'G');
+      if (up > 2) for (const [x, y] of [[-1, 0], [-2, -1], [1, 1], [2, 0]]) set(b, f.cx + 21 + x, top + y, 'G');
+      if (up > 8) for (const [x, y] of [[-1, 5], [-2, 4], [1, 6], [2, 5]]) set(b, f.cx + 21 + x, top + y, 'G');
       for (let i = 0; i < 6; i++) if (frame(t + i * 90, 180)) set(b, f.cx + 17 + i * 2, GROUND - 10 - ((i * 5) % 9), 'Y');
     });
   } },
@@ -76,7 +79,7 @@ export default [
       rect(b, 48, GROUND - 10, 14, 10, 'V'); rect(b, 54, GROUND - 10, 2, 10, 'Y');
       rect(b, 47, GROUND - 13 - lid, 16, 3, 'P'); rect(b, 54, GROUND - 13 - lid, 2, 3, 'Y');
       for (const x of [51, 52, 57, 58]) set(b, x, GROUND - 14 - lid - (x === 51 || x === 58 ? 1 : 0), 'Y');
-      if (lid > 0) dots(b, 16, ['Y', 'R', 'G', 'B'], (i) => [55 + Math.cos(i) * (2 + lid / 2 + (i % 3)), GROUND - 14 - Math.abs(Math.sin(i * 1.7)) * lid]);
+      if (lid > 0) dots(b, 16, ['Y', 'R', 'G', 'B'], (i) => [54.5 + Math.cos(i) * (2 + lid * 0.3 + (i % 3)), GROUND - 14 - Math.abs(Math.sin(i * 1.7)) * lid]);
     });
   } },
 ];
