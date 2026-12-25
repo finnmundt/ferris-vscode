@@ -12,7 +12,7 @@ window.acquireVsCodeApi = () => ({
   postMessage: ({ type }) => type === 'ready' && window.state({}),
 });
 
-window.state = (more) => send({ type: 'state', hasTerminal: true, size: Number(query.get('size') ?? 2), roam: false, bubbles: false, jobs: [], resting: null, focused: true, ...more });
+window.state = (more) => send({ type: 'state', size: Number(query.get('size') ?? 2), roam: false, bubbles: false, jobs: [], resting: null, focused: true, ...more });
 window.send = send;
 
 const { step } = Brain.prototype;

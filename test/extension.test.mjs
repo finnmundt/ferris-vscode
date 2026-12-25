@@ -15,7 +15,7 @@ const event = () => {
 /** An API namespace whose events come into being when somebody asks for them. */
 const namespace = (own = {}) => new Proxy(own, { get: (target, name) => (target[name] ??= /^on(Did|Will)/.test(name) ? event() : undefined) });
 
-/** Starts the extension with an open terminal and a visible view. */
+/** Starts the extension with a visible view. */
 function start({ stored = {}, settings = {}, git } = {}) {
   const terminal = { creationOptions: {} };
   const commands = {};
@@ -23,7 +23,7 @@ function start({ stored = {}, settings = {}, git } = {}) {
   const sent = [];
   let provider;
   const vscode = {
-    window: namespace({ terminals: [terminal], state: { active: true, focused: true }, activeColorTheme: { kind: 2 }, registerWebviewViewProvider: (id, p) => (provider = p) }),
+    window: namespace({ state: { active: true, focused: true }, activeColorTheme: { kind: 2 }, registerWebviewViewProvider: (id, p) => (provider = p) }),
     workspace: namespace({ getConfiguration: () => ({ get: (key) => settings[key], update: async (key, value) => (settings[key] = value) }) }),
     languages: namespace({ getDiagnostics: () => vscode.problems }),
     problems: [],
@@ -94,10 +94,7 @@ test('every command of the manifest is registered', async () => {
   const { commands, executed } = start();
   await settle();
   assert.deepEqual(Object.keys(commands).sort(), manifest.contributes.commands.map((c) => c.command).sort());
-  assert.deepEqual(executed, ['ferris.view.focus'], 'the view is opened once');
-  const again = start({ stored: { introduced: true } });
-  await settle();
-  assert.deepEqual(again.executed, []);
+  assert.deepEqual(executed, [], 'his section stays folded until you open it');
 });
 
 test('the size stays between 1 and 5', () => {
@@ -316,6 +313,6 @@ test('nothing you type or run is stored or sent', () => {
 
   assert.deepEqual(all(/require\('([^.][^']*)'\)/g), ['node:crypto', 'vscode']); // no http, no files, no processes
   assert.deepEqual(all(/(\bimport\(|\bfetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|openExternal|TelemetryLogger|Storage\b|indexedDB)/g), []);
-  assert.deepEqual(all(/globalState\.update\('(\w+)'/g), ['builds', 'introduced']);
+  assert.deepEqual(all(/globalState\.update\('(\w+)'/g), ['builds']);
   assert.deepEqual(all(/(\w+State\.update\(|\.setState\(.*)/g), ['.setState({ spot, specialAt: brain.specialAt });', 'globalState.update(']);
 });

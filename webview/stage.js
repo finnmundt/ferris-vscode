@@ -43,12 +43,6 @@ export class Stage {
     this.#speak(words, at);
   }
 
-  hide() {
-    this.#canvas.hidden = true;
-    this.hit.hidden = true;
-    this.#bubble.hidden = true;
-  }
-
   #speak(words, at) {
     const bubble = this.#bubble;
     bubble.hidden = !words;

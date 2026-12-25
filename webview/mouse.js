@@ -29,7 +29,6 @@ export function listenToMouse(hit, body, brain, clock, changed) {
     // he hangs from the pointer where it was pressed
     press.dx = body.x - press.x;
     press.dy = body.lift + press.y;
-    press.held = true;
     brain.grab(now);
     hit.classList.add('held');
   }
@@ -37,8 +36,8 @@ export function listenToMouse(hit, body, brain, clock, changed) {
   hit.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || press) return; // a second finger changes nothing
     hit.setPointerCapture(e.pointerId);
-    press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: clock(), held: false, trail: [] };
-    if (brain.mode !== 'fly' || !brain.present) return;
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: clock(), trail: [] };
+    if (brain.mode !== 'fly') return;
     take(clock()); // caught in the air
     changed();
   });
@@ -48,7 +47,6 @@ export function listenToMouse(hit, body, brain, clock, changed) {
     if (!(e.buttons & 1)) return release(e); // the button came up somewhere we could not see
     const now = clock();
     if (brain.mode !== 'drag') {
-      if (press.held || !brain.present) return release({ pointerId: e.pointerId }); // he was taken away
       if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < DRAG_AFTER) return;
       take(now);
     }

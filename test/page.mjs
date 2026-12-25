@@ -5,7 +5,7 @@ let pages = 0;
 let draws = 0; // pictures put on the canvas
 
 const element = () => ({
-  style: {}, hidden: false, textContent: '', offsetWidth: 80, offsetHeight: 16, on: {},
+  style: {}, hidden: true, textContent: '', offsetWidth: 80, offsetHeight: 16, on: {},
   classList: { add() {}, remove() {} },
   addEventListener(type, fn) { this.on[type] = fn; },
   setPointerCapture() {},
@@ -67,7 +67,7 @@ export async function openPage({ width = 300, height = 500, saved } = {}) {
     hidden: false,
     getElementById: (id) => elements[id],
     addEventListener: listen,
-    body: { classList: { toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)), contains: (name) => classes.has(name) } },
+    body: { classList: { contains: (name) => classes.has(name) } },
   };
   page.document = document;
   globalThis.ImageData = class { constructor(data) { this.data = data; } };
@@ -78,7 +78,7 @@ export async function openPage({ width = 300, height = 500, saved } = {}) {
   Object.defineProperty(globalThis, 'performance', { value: { timeOrigin: 1e12, now: () => now }, configurable: true });
 
   await import(`../webview/main.js?page=${++pages}`);
-  page.state = (more) => page.send({ type: 'state', hasTerminal: true, size: 2, roam: true, bubbles: false, focused: true, jobs: [], resting: null, ...more });
+  page.state = (more) => page.send({ type: 'state', size: 2, roam: true, bubbles: false, focused: true, jobs: [], resting: null, ...more });
   page.saved = () => saved;
   return page;
 }

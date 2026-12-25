@@ -58,18 +58,3 @@ body {
   /* stepped pixel border */
   box-shadow: 0 -2px #f74c00, 0 2px #f74c00, -2px 0 #f74c00, 2px 0 #f74c00;
 }
-
-#hint {
-  position: fixed;
-  left: 8px;
-  right: 8px;
-  bottom: 8px;
-  display: none;
-  text-align: center;
-  font-size: 11px;
-  opacity: 0.6;
-}
-
-body.empty #hint {
-  display: block;
-}

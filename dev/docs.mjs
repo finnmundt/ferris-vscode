@@ -91,7 +91,7 @@ const HEAD = '| Picture | Title and ID | What he does | Trigger | Length | File 
 function section(category) {
   const list = CATALOG.filter((entry) => entry.category === category);
   const out = [`## ${TITLES[category]}`];
-  if (category === 'move') out.push('When the first terminal opens, he drops in from above. When the last one closes, he waves and sinks into the ground.');
+  if (category === 'move') out.push('When you open his section, he drops in from above.');
   if (category === 'special') out.push('Many of them nod to a film, a series, a game, a painting or a meme. See if you recognise them. If one is too big for the box, it is shown smaller for as long as it lasts.');
   const groupOf = { rust: ({ id }) => id.split('/')[0], special: ({ anim }) => THEMES[files.get(anim).match(/(\w+)\.js/)[1]] }[category];
   if (!groupOf) return [...out, `${HEAD}\n${list.map(row).join('\n')}`].join('\n\n');

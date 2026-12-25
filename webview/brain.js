@@ -21,7 +21,6 @@ const BRIEF_VERDICT = 2000;
 const SETTLE = 12000; // a server, or a program started by cargo ...
 const SETTLE_CARGO = 60000; // ... and cargo itself, which may be busy with one big crate
 const STALE = 20000; // a reaction that had to wait longer than this is dropped
-const LEAVING = 700;
 const SPEAKING = 2600;
 const HARD = 520; // px per second at which hitting something hurts ...
 const DAZING = 860; // ... and at which it leaves him dizzy
@@ -88,7 +87,7 @@ function crash(pose, { side, speed }) {
 }
 
 export class Brain {
-  mode = 'gone'; // gone | anim | walk | drag | fly | leave
+  mode = 'gone'; // until he arrives, then anim | walk | drag | fly
   anim = null;
   since = 0; // when the current animation or mode began
   roam = true;
@@ -108,7 +107,6 @@ export class Brain {
   #dizzy = false; // from being shaken
   #impact = 0; // the hardest bump of this flight
   #afterwards = null; // what he does once he has landed
-  #leaving = false; // he goes as soon as he has landed
   #jobs = new Map(); // commands by id, until their verdict was shown
   #acted = null; // the command he is acting out
   #verdict = null; // the animation showing how a command went
@@ -146,27 +144,12 @@ export class Brain {
   }
 
   get present() {
-    return this.mode !== 'gone' && this.mode !== 'leave' && !this.#leaving;
+    return this.mode !== 'gone';
   }
-
-  // ---------- coming and going ----------
 
   arrive(now) {
-    this.#leaving = false;
     this.#fly(now, 0, 0, ENTRANCE);
     this.#body.enter();
-  }
-
-  leave(now) {
-    if (this.#body.still) this.#start('leave', null, now);
-    else {
-      this.#leaving = true;
-      this.#fly(now);
-    }
-    this.#jobs.clear();
-    this.#acted = null;
-    this.#waiting = [];
-    this.#resting = null;
   }
 
   // ---------- what happens in VS Code ----------
@@ -266,7 +249,7 @@ export class Brain {
   }
 
   poke(now) {
-    if (!this.present || this.mode === 'fly') return;
+    if (this.mode === 'fly') return;
     this.#clicks = [...this.#clicks.filter((c) => now - c < 2500), now];
     const previous = this.#clicks.at(-2);
     if (this.#clicks.length >= 5) {
@@ -335,10 +318,6 @@ export class Brain {
 
   #land(now) {
     this.#save();
-    if (this.#leaving) {
-      this.#leaving = false;
-      return this.#start('leave', null, now);
-    }
     const landing = this.#dizzy || this.#impact > DAZING ? DIZZY : this.#impact > HARD ? HARD_LANDING : LANDING;
     this.play(this.#afterwards || landing, now);
   }
@@ -402,7 +381,6 @@ export class Brain {
 
   /** When the next decision has to be made, if nothing happens before. */
   due() {
-    if (this.mode === 'leave') return this.since + LEAVING;
     if (this.mode !== 'anim') return Infinity;
     return Math.min(this.since + this.anim.ms, this.#settleDue(), this.#verdictDue());
   }
@@ -423,10 +401,6 @@ export class Brain {
   }
 
   #decide(now) {
-    if (this.mode === 'leave') {
-      this.mode = 'gone';
-      return;
-    }
     const over = this.#finished(now);
     if (over && this.anim !== this.#verdict) return this.#judge(over, now);
     if (this.#acted && this.anim === this.#acted.shown) this.#acted.settled = true;
@@ -472,14 +446,6 @@ export class Brain {
   #posture(now) {
     const pose = defaultPose();
     const t = now - this.since;
-    if (this.mode === 'leave') {
-      // wave, then slip down out of sight
-      pose.clip = true;
-      pose.eyes = 'happy';
-      pose.clawR.y = -8;
-      pose.dy = Math.round(Math.max(0, t - 250) / 22);
-      return pose;
-    }
     const body = this.#body;
     pose.seen = {
       left: Math.max(0, Math.ceil(W / 2 - body.x / body.scale)),

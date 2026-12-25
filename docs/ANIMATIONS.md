@@ -682,7 +682,7 @@ Many of them nod to a film, a series, a game, a painting or a meme. See if you r
 
 ## Moving and resting
 
-When the first terminal opens, he drops in from above. When the last one closes, he waves and sinks into the ground.
+When you open his section, he drops in from above.
 
 | Picture | Title and ID | What he does | Trigger | Length | File |
 | --- | --- | --- | --- | --- | --- |

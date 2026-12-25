@@ -185,18 +185,20 @@ test('clicks: always a different reaction, two spin him, five make him dizzy', a
   assert.equal(log.at(-1).id, 'dizzy');
 });
 
-test('he leaves with the last terminal, also when he is in the air', async () => {
-  await open();
-  page.mouse('pointerdown', 210, 490);
-  page.mouse('pointermove', 210, 200);
-  page.advance(100);
-  page.state({ hasTerminal: false });
-  page.advance(6000);
-  assert.equal(page.elements.ferris.hidden, true);
-  assert.equal(page.elements.hit.hidden, true);
+test('he drops in as soon as his box is open, and only once', async () => {
+  page = await openPage();
+  assert.deepEqual(page.posted, [{ type: 'ready' }]);
+  page.resize(300, 400);
+  page.advance(1000);
+  assert.equal(page.elements.ferris.hidden, true, 'the settings are not here yet');
   page.state();
   page.advance(100);
-  assert.equal(page.elements.ferris.hidden, false, 'and comes back with a new one');
+  assert.equal(page.elements.ferris.hidden, false);
+  assert.equal(page.elements.hit.hidden, false);
+  assert.equal(brain.arriving, true);
+  page.advance(3000);
+  page.state({ size: 3 });
+  assert.equal(brain.arriving, false, 'new settings leave him where he is');
 });
 
 test('he keeps his place and his next special when the view is rebuilt', async () => {
@@ -316,16 +318,6 @@ test('in the air: a command waits until he is down, and is forgotten if its term
     page.advance(3000);
     assert.equal(ids('scene').length, closed ? 0 : 1);
   }
-});
-
-test('a press that outlives his leaving does not bring him back', async () => {
-  await open();
-  page.mouse('pointerdown', 210, 490);
-  page.state({ hasTerminal: false });
-  page.advance(3000);
-  page.mouse('pointerup', 210, 490);
-  page.advance(1000);
-  assert.equal(page.elements.ferris.hidden, true);
 });
 
 test('messages he does not know are ignored', async () => {
@@ -575,16 +567,12 @@ test('out of sight nothing runs, and he goes on when he is back', async () => {
   assert.deepEqual(ids('result'), ['result-ok']);
 });
 
-test('a folded view and an empty one need nothing', async () => {
+test('a folded view needs nothing', async () => {
   await open();
   page.resize(300, 0);
   assert.equal(page.waiting(), 0);
   page.resize(300, 500);
   assert.notEqual(page.waiting(), 0);
-  page.state({ hasTerminal: false });
-  page.advance(3000);
-  assert.equal(page.elements.ferris.hidden, true);
-  assert.equal(page.waiting(), 0);
 });
 
 test('while another window has the focus he sits still, but still reacts', async () => {

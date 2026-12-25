@@ -69,7 +69,7 @@ function update() {
   brain.step(now, moved ? Math.min((now - last) / 1000, 0.05) : 0);
   last = null;
   if (moved && !brain.moving && brain.mode === 'anim') spot = body.x / body.width; // he has made room for a prop
-  if (brain.mode === 'gone') return stage.hide();
+  if (!brain.present) return;
 
   const at = pictureAt(now);
   if (at !== shown?.at) {
@@ -98,7 +98,7 @@ function nextChange(now) {
 }
 
 function words(now) {
-  if (!bubbles || brain.mode === 'leave') return '';
+  if (!bubbles) return '';
   const { speech } = brain;
   if (speech && now >= speech.from && now < speech.to) return speech.text;
   return brain.hovered && brain.mode !== 'drag' ? 'Ferris 🦀' : '';
@@ -114,18 +114,16 @@ function measure(size = body.size) {
 }
 
 const receive = {
-  state({ hasTerminal, size, roam, bubbles: talk, focused, jobs, resting }, now) {
+  state({ size, roam, bubbles: talk, focused, jobs, resting }, now) {
     measure(size);
     brain.roam = roam;
     brain.attend(focused, now);
     bubbles = talk;
-    document.body.classList.toggle('empty', !hasTerminal);
-    if (hasTerminal && !brain.present) {
-      body.x = body.clamp(spot * body.width);
-      brain.arrive(now);
-      for (const job of jobs) brain.command(job, now);
-      brain.keepResting(resting);
-    } else if (!hasTerminal && brain.present) brain.leave(now);
+    if (brain.present) return;
+    body.x = body.clamp(spot * body.width);
+    brain.arrive(now);
+    for (const job of jobs) brain.command(job, now);
+    brain.keepResting(resting);
   },
   focus: ({ focused }, now) => brain.attend(focused, now),
   event: ({ id }, now) => brain.react(id, now),

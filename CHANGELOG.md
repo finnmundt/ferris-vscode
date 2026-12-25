@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+
+- Ferris no longer needs a terminal. He is there whenever his section in the Explorer is open.
+- His section stays folded until you open it. Before, it opened by itself once after installing.
+
 ## 1.5.0
 
 - 150 new specials, 220 in all. Most nod to horror, science fiction, fantasy, adventure, superheroes, thrillers, film

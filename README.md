@@ -8,8 +8,8 @@ acts out what you do: `cargo build` puts him at a crane with a progress bar, a p
 
 <img src="docs/demo.gif" width="768" alt="A drawn VS Code window. While cargo build runs in the terminal, Ferris works a crane below a progress bar and then cheers. After git push he launches a rocket.">
 
-He moves in when a terminal is open and leaves when the last one closes. Drag the Ferris section taller to give him
-more room to fly. In a small box he shrinks for the specials that would not fit, and grows back afterwards.
+Open the Ferris section in the Explorer and he drops in. Drag it taller to give him more room to fly. In a small box
+he shrinks for the specials that would not fit, and grows back afterwards.
 
 ## Installing
 
@@ -17,7 +17,7 @@ You need VS Code 1.93 or later.
 
 1. Download [ferris-pet.vsix](https://github.com/finnmundt/ferris-vscode/releases/latest/download/ferris-pet.vsix).
 2. In the Extensions view, open the **...** menu, choose **Install from VSIX...** and select the file.
-3. Open a terminal and look below your files in the Explorer.
+3. Open the **Ferris** section below your files in the Explorer. It is folded at first.
 
 Or on the command line:
 
@@ -75,9 +75,9 @@ Releases** at the top of this repository, and install the new file over the old 
 | work for an hour without a break | suggests a stretch |
 | finish a hundred successful `cargo build`s | gets a trophy |
 
-He is only on screen while the Explorer is. Reactions from the last two minutes play when you switch back, except
-small ones like the nod. In remote windows (SSH, WSL, containers), the Git reactions only follow a commit or push typed
-in the terminal.
+He is only on screen while his section is open. Reactions from the last two minutes play when you come back to it,
+except small ones like the nod. In remote windows (SSH, WSL, containers), the Git reactions only follow a commit or push
+typed in the terminal.
 
 ## Playing with him
 
@@ -117,7 +117,7 @@ Ferris makes no network requests and has no telemetry. To react to you he looks 
 - when tasks start and end, when you move the cursor, and whether the window is active, to know if you are there.
 
 None of that is stored. What he keeps, in VS Code's own storage on your machine: how many of your `cargo build`s
-succeeded, that he has introduced himself, where he stood, and when his next special is due.
+succeeded, where he stood, and when his next special is due.
 
 He never runs anything from your project, so he also lives in Restricted Mode. What VS Code turns off there, such as
 Git, sets off no reactions.
