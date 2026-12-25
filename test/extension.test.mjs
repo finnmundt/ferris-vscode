@@ -16,7 +16,7 @@ const event = () => {
 const namespace = (own = {}) => new Proxy(own, { get: (target, name) => (target[name] ??= /^on(Did|Will)/.test(name) ? event() : undefined) });
 
 /** Starts the extension with a visible view. */
-function start({ stored = {}, settings = {}, git } = {}) {
+function start({ stored = {}, unfolded, settings = {}, git } = {}) {
   const terminal = { creationOptions: {} };
   const commands = {};
   const executed = [];
@@ -40,6 +40,7 @@ function start({ stored = {}, settings = {}, git } = {}) {
   for (const file of Object.keys(require.cache)) if (!file.includes('node_modules')) delete require.cache[file];
   require('../extension.js').activate({
     subscriptions: [], extensionUri: 'ext', globalState: { get: (key, fallback) => stored[key] ?? fallback, update: async (key, value) => (stored[key] = value) },
+    workspaceState: { get: () => unfolded, update: async (key, value) => (unfolded = value) },
   });
   Module._load = load;
 
@@ -94,7 +95,10 @@ test('every command of the manifest is registered', async () => {
   const { commands, executed } = start();
   await settle();
   assert.deepEqual(Object.keys(commands).sort(), manifest.contributes.commands.map((c) => c.command).sort());
-  assert.deepEqual(executed, [], 'his section stays folded until you open it');
+  assert.deepEqual(executed, ['ferris.view.focus'], 'his section is opened the first time');
+  const again = start({ unfolded: true });
+  await settle();
+  assert.deepEqual(again.executed, [], 'and then left as it is');
 });
 
 test('the size stays between 1 and 5', () => {
@@ -314,5 +318,5 @@ test('nothing you type or run is stored or sent', () => {
   assert.deepEqual(all(/require\('([^.][^']*)'\)/g), ['node:crypto', 'vscode']); // no http, no files, no processes
   assert.deepEqual(all(/(\bimport\(|\bfetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|openExternal|TelemetryLogger|Storage\b|indexedDB)/g), []);
   assert.deepEqual(all(/globalState\.update\('(\w+)'/g), ['builds']);
-  assert.deepEqual(all(/(\w+State\.update\(|\.setState\(.*)/g), ['.setState({ spot, specialAt: brain.specialAt });', 'globalState.update(']);
+  assert.deepEqual(all(/(\w+State\.update\(|\.setState\(.*)/g), ['.setState({ spot, specialAt: brain.specialAt });', 'globalState.update(', 'workspaceState.update(']);
 });

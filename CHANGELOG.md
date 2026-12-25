@@ -3,7 +3,8 @@
 ## 1.6.0
 
 - Ferris no longer needs a terminal. He is there whenever his section in the Explorer is open.
-- His section stays folded until you open it. Before, it opened by itself once after installing.
+- His section opens by itself in every project, not only once after installing. If you fold it, it stays folded in that
+  project.
 
 ## 1.5.0
 

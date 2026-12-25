@@ -8,8 +8,8 @@ acts out what you do: `cargo build` puts him at a crane with a progress bar, a p
 
 <img src="docs/demo.gif" width="768" alt="A drawn VS Code window. While cargo build runs in the terminal, Ferris works a crane below a progress bar and then cheers. After git push he launches a rocket.">
 
-Open the Ferris section in the Explorer and he drops in. Drag it taller to give him more room to fly. In a small box
-he shrinks for the specials that would not fit, and grows back afterwards.
+He is there as soon as VS Code has started. If you fold his section, it stays folded in that project. Drag it taller to
+give him more room to fly. In a small box he shrinks for the specials that would not fit, and grows back afterwards.
 
 ## Installing
 
@@ -17,7 +17,7 @@ You need VS Code 1.93 or later.
 
 1. Download [ferris-pet.vsix](https://github.com/finnmundt/ferris-vscode/releases/latest/download/ferris-pet.vsix).
 2. In the Extensions view, open the **...** menu, choose **Install from VSIX...** and select the file.
-3. Open the **Ferris** section below your files in the Explorer. It is folded at first.
+3. Look below your files in the Explorer.
 
 Or on the command line:
 
@@ -117,7 +117,7 @@ Ferris makes no network requests and has no telemetry. To react to you he looks 
 - when tasks start and end, when you move the cursor, and whether the window is active, to know if you are there.
 
 None of that is stored. What he keeps, in VS Code's own storage on your machine: how many of your `cargo build`s
-succeeded, where he stood, and when his next special is due.
+succeeded, in which projects his section has been opened, where he stood, and when his next special is due.
 
 He never runs anything from your project, so he also lives in Restricted Mode. What VS Code turns off there, such as
 Git, sets off no reactions.
